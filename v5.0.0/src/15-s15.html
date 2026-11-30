@@ -133,7 +133,7 @@ and, for any requested pair, the probability that one dominates the other and wh
 (<a href="#s11-7">§11.7</a>). A decision case that holds units of several roles is graded on its held and anchor points
 alone. Each of the three <b>decision grades</b> below is computed for each decision case and on each front. It is
 published only as an aggregate over cases and over model&ndash;chip groups, with the intervals of
-<a href="#s11-8">§11.8</a>, where a decision case is one cluster. An aggregate over fewer than <code>min_points</code>
+<a href="#s11-8">§11.8</a>, where a model&ndash;chip group is one cluster: the cases of a group share a model and a chip, so they are not independent, and a group is also the unit a case is held out with. An aggregate over fewer than <code>min_points</code>
 role keys is not shown (<span class="inv">D7</span>, <span class="inv">COV-13</span>).</p>
 <ul>
 <li><b>Front F1</b>: the precision, recall and F1 of the predicted front against the measured one, with
