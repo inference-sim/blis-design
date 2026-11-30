@@ -91,8 +91,13 @@ a point that is not answered counted as predicted off the front, beside the F1 o
 front point.</li>
 <li><b>Front distance</b>: the largest amount, in log units on the worst objective, by which a measured front point
 beats every predicted front point at their measured values.</li>
-<li><b>Configuration order</b>: over the pairs of points of different configurations at the same concurrency of which
-one dominates, the share for which the dominating point is named.</li>
+<li><b>Configuration order</b>: dominance is a partial order, so this grade uses only the pairs the measurements
+order: pairs of points of different configurations at the same concurrency of which one dominates the other on the
+front&rsquo;s objectives, by their measured values. It is the share of these pairs for which the dominating point is named.
+A stage names the point it gives the higher probability of dominating; the simulator alone names the point whose
+predicted objectives, each oriented so that larger is better, have the larger sum of logarithms. A pair with an
+unanswered point, or a tie, counts as not named. Pairs the measurements leave unordered (a trade-off, or a difference
+within the tolerance) are judged by front F1 only.</li>
 </ul>
 <p>The grades are reported for the simulator alone, with the calibration stage, and with both stages, so that each
 stage&rsquo;s contribution is visible. An estimated point is graded with the others and also reported apart.</p>
