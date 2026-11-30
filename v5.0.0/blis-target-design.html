@@ -370,7 +370,7 @@ footer{font-family:var(--sans);font-size:.82rem;color:var(--muted);border-top:1p
 <tr><td><b>cost model</b><br><code>substrate/kernel/</code></td><td>Pricing a fully lowered step: a <code>PoolPlan</code>, a <code>StepShape</code> and each KV move (<code>plan.Transfer</code>) to times and bytes (§6.1).</td><td>contracts; the catalog and the coefficient registry through the loader. No engine module.</td><td>Any default, backend choice or lowering (<span class="inv">SUB-6</span>); a read of <code>config.json</code> (<span class="inv">SUB-3</span>).</td><td>The import-graph lint; perturbation and property tests (<span class="inv">SUB-11</span>); engine-neutrality checks; the conformance suite for the <code>Kernel</code> interface.</td></tr>
 <tr><td><b>validators and loader</b><br><code>substrate/validate/</code>, <code>substrate/load/</code>, <code>substrate/data.go</code></td><td>The one Go implementation of each validation rule (<span class="inv">X15</span>); the loader and its content hash (§3.3).</td><td>contracts; the embedded data.</td><td>A second copy of a validation rule.</td><td>A test that a path and the embedded copy of one commit load to the same data and hash (<span class="inv">SUB-9</span>).</td></tr>
 <tr><td><b>calibration stage</b><br><code>substrate/calibration/</code></td><td>The fitted map from a simulated point to a predictive distribution of what would be measured; its artifact and writer scripts (§15.2).</td><td>contracts; the stage&rsquo;s artifact through the loader.</td><td>A change to a simulated value (<span class="inv">DEC-1</span>); a held-out unit in a fit (<span class="inv">DEC-2</span>); an unlabelled estimated point (<span class="inv">DEC-3</span>); a scorer.</td><td>The writer&rsquo;s role check and <code>--check</code> (<span class="inv">DEC-5</span>); the byte gate with and without calibrated output.</td></tr>
-<tr><td><b>decision stage</b><br><code>substrate/decision/</code></td><td>The fitted probability that one candidate point dominates another, and the predicted front of a decision case; its artifact and writer scripts (§15.3).</td><td>contracts; the calibration stage; its artifact through the loader.</td><td>An input that is not a difference between the pair&rsquo;s points, or a case property (<span class="inv">DEC-4</span>); a model or chip identifier; search over candidates; a scorer.</td><td>The property tests of <span class="inv">DEC-4</span>; the cross-fitting test of <span class="inv">DEC-2</span>.</td></tr>
+<tr><td><b>decision stage</b><br><code>substrate/decision/</code></td><td>The fitted probability that one candidate point dominates another, and the predicted front of a decision case; its artifact and writer scripts (§15.3).</td><td>contracts; its artifact through the loader.</td><td>An input that is none of a difference between the pair&rsquo;s points, a setup property and a case property (<span class="inv">DEC-4</span>); a model, chip or data-source identifier; a need for the calibration stage to place a point (§15.3); search over candidates; a scorer.</td><td>The property tests of <span class="inv">DEC-4</span>; the cross-fitting test of <span class="inv">DEC-2</span>.</td></tr>
 <tr><td><b>engine module</b><br><code>engines/vllm/</code>, <code>engines/sglang/</code></td><td>For one upstream engine at one commit: scheduler, KV-cache manager, connectors, defaults, lowering, oracle, field list and surface list (§7).</td><td>contracts, and its own tree.</td><td>Another engine module; pricing; the substrate&rsquo;s data; a clock read or goroutine (<span class="inv">VLM-5</span>).</td><td>The import-graph lint; the oracle&rsquo;s differential tiers (§7.4); the conformance suites; surface-list completeness (<span class="inv">X9</span>).</td></tr>
 <tr><td><b>simulator</b><br><code>sim/</code>, <code>cmd/</code></td><td>The event loop, cluster, workload and replay; engine selection at one build site; the <code>Environment</code> (§6.3); link sharing; the <code>Result</code>; the commands the applications call.</td><td>The whole substrate; engine modules through the engine contract; the router fork through the hosting contract.</td><td>Engine behaviour; routing policy; pricing; a scorer; catalog or coefficient registry data except through the substrate (<span class="inv">X3</span>).</td><td>The import-graph lint, including the single build site; determinism and replay tests; the byte gate (<span class="inv">SIM-4</span>).</td></tr>
 <tr><td><b>router fork</b><br>separate repository</td><td>llm-d&rsquo;s router code, made runnable in simulated time; the hosting contract and its conformance suite.</td><td>llm-d and the Go standard library. No BLIS module (<span class="inv">X7</span>).</td><td>A change to a routing decision; an import of any <code>github.com/inference-sim/</code> package.</td><td>The fork&rsquo;s import test; the hosting contract&rsquo;s API diff and conformance suite (<span class="inv">RTR-3</span>); the hazard checks (<span class="inv">RTR-6</span>).</td></tr>
@@ -558,7 +558,7 @@ footer{font-family:var(--sans);font-size:.82rem;color:var(--muted);border-top:1p
 <span class="enf"><b>Review question.</b> Would the real system observe what this new scenario field describes? <b>Applies when:</b> a key is added to the environment list.<br><b>Review question.</b> Does this router flag only change how a deployed router is served or observed, with no effect on any routing, admission or flow-control decision? <b>Applies when:</b> a flag is added to the fork&rsquo;s list of flags that only matter in a cluster.</span></li>
 
 <li><span class="inv">X2</span> <b>The substrate knows no engine.</b>
-<span class="stmt">Outside its tests, <code>substrate/</code> contains no engine name, no engine version and no engine&rsquo;s policy. Engine behaviour reaches it only as a resolved <code>PoolPlan</code>, <code>StepShape</code> or <code>engine.Transfer</code>. Coefficients are keyed by kernel implementation, or by the identity of the code that does the work (<a href="#s9">§9</a>), and never by an engine name. There are two exceptions. The <code>Library</code> field of a kernel implementation may carry the repository name of a library that an engine ships (<a href="#s6-2">§6.2</a>). And a source adapter under <code>substrate/ledger/</code> may name the data source it reads, such as an upstream project&rsquo;s benchmark results or traces, because the name identifies where a unit came from. An adapter holds no engine behaviour: it reads and normalizes recorded data, and nothing outside <code>substrate/ledger/</code> may import it for a rule.</span>
+<span class="stmt">Outside its tests, <code>substrate/</code> contains no engine name, no engine version and no engine&rsquo;s policy. Engine behaviour reaches it only as a resolved <code>PoolPlan</code>, <code>StepShape</code> or <code>engine.Transfer</code>. Coefficients are keyed by kernel implementation, or by the identity of the code that does the work (<a href="#s9">§9</a>), and never by an engine name. There are two exceptions. The <code>Library</code> field of a kernel implementation may carry the repository name of a library that an engine ships (<a href="#s6-2">§6.2</a>). And a <b>source adapter</b> may name the data source it reads, such as an upstream project&rsquo;s benchmark results or traces, because the name identifies where a unit came from. The source adapters are the code under <code>substrate/ledger/</code>; it writes the unit lists kept in <code>substrate/catalog/ledger/</code> (<a href="#s10">§10</a>). An adapter holds no engine behaviour: it reads and normalizes recorded data, and nothing outside <code>substrate/ledger/</code> may import it for a rule.</span>
 <div class="tbl"><table><caption>The checks keep the substrate free of engine knowledge, from a word list to a price comparison across engines.</caption><thead><tr><th>Check</th><th>Runs in</th></tr></thead><tbody>
 <tr><td>No engine identifier in non-test source files of any language under <code>substrate/</code>, or in coefficient registry keys: engine names, engine version strings, upstream source-path citations, and engine-only setting names. The word list is committed (<code>invariants/engine-words.txt</code>) and generated from each engine&rsquo;s field list, less words the architecture vocabulary also uses. Outside the <code>Library</code> field and the source adapters under <code>substrate/ledger/</code>, the invariant registry holds the allowed count per directory, which may only fall; the rule is met at zero. A word in a ledger adapter must be the name of the source it reads; a rule keyed on it is refused.</td><td><code>substrate</code></td></tr>
 <tr><td>The cost model&rsquo;s public functions accept only plans, step shapes, transfers, and catalog and coefficient registry handles (a lint over their signatures). Changing a label or an engine-vocabulary string in an input changes no price (<span class="inv">SUB-11</span>, <span class="inv">SUB-20</span>).</td><td><code>substrate/kernel</code></td></tr>
@@ -1260,31 +1260,31 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <li><b>Host issue time</b> is the number of launches times the idle gap the device sees per launch, plus the host&rsquo;s per-step work (scheduling, input preparation, graph replay or eager dispatch).</li>
 <li><b>The part device work covers.</b> An engine that launches ahead, by asynchronous scheduling or by replaying a captured graph, issues work while the device runs earlier work, so issue time hides under device time. The <b>host cover</b> is the share of device time under which issue can proceed, a number from 0 to 1. The uncovered host time is the host issue time less the cover times the device time, and never below zero. With cover 0 the step is the sum of device and host time. With cover 1 it is the larger of the two.</li>
 </ul>
-<p>The cover belongs to the engine&rsquo;s launch path, so it is an engine-path coefficient: it is keyed by the code identity that issues the work and by the launch mode (<a href="#s9-2">§9.2</a>), and it has no value until it is measured.</p>
+<p>The cover belongs to the engine&rsquo;s launch path, so it is an engine-path coefficient: it is keyed by the code identity that issues the work, the host CPU where it was measured and the launch mode (<a href="#s9-2">§9.2</a>), and it has no value until it is measured.</p>
 <p><b>Why one term cannot carry both.</b> Where launches outnumber device work, as in a small decode step, the host dominates the step and a launch term fitted there is right. Charged additively at a large batch it adds time the device hides. A launch term fitted against a plan that states only some of an engine&rsquo;s launches absorbs the rest, and then charges them twice once the plan states them. Each coefficient is therefore measured as its own quantity, and the rule above says how they meet.</p>
 <p><b>Rule A: a device floor for each kernel class.</b> A kernel never takes less device time than a floor that depends on its class, its implementation and the chip. The classes group kernels that are limited by latency and not by work: a dense matrix multiply with too few tokens to reach its rate, an elementwise kernel (norm, rotary embedding, activation, quantisation, residual add, cache write), and a small reduction (routing, top-k, finalisation). A kernel takes its floor plus the time its work needs at the rate its roofline form gives. The floor is device time and is paid under a full graph, a piecewise graph and eager execution alike. Only the idle gap between kernels changes with the launch mode.</p>
 <p><b>Rule B: an overlap credit.</b> Kernels of one step that run at the same time on different streams, such as a collective beside compute or a shared expert beside the routed ones, are summed in the device time above. The credit takes back the measured fraction of the shorter of two concurrent times. The fractions are read from timelines of real runs, as the share of the time that two kernels are active together, and are keyed by engine, chip and phase. A fraction that the data do not identify is zero.</p>
 <p><b>Kernels no engine setting decides.</b> Some kernels run on every step of an engine and are not the result of any setting the engine&rsquo;s code resolves: runtime checks and library-chosen split reductions are examples. A lowering cannot state them (<span class="inv">SUB-6</span>), because the engine&rsquo;s code does not decide them. They are priced as an <b>engine-path device overhead</b>: device time added once to each step, keyed by the engine&rsquo;s code identity and the chip, and measured from device timelines of that engine. It belongs to the family of the host costs, and a timeline that does not show the kernels leaves the overhead at 0.</p>
-<p><b>Where a step&rsquo;s time goes.</b> A <b>kernel class</b> is a group of kernels priced by one coefficient family: dense matrix multiplies, grouped expert multiplies, latent (MLA) attention, other attention (including linear attention), elementwise kernels (norm, rotary embedding, activation, quantisation), collectives and KV transfer. The uncovered host time of the core rule is a class of its own. A class&rsquo;s <b>critical-path share</b> of a step is the time the class adds to the step under the core rule, divided by the step&rsquo;s time. A device class adds its device time less its part of the overlap credit, which is taken from the classes in proportion to their times, and the host class adds the uncovered host time, so the shares of a step sum to one. The Result reports, for each pool and for decode steps, prefill steps and mixed steps apart, each class&rsquo;s share of the executed steps&rsquo; total time: the sum of the class&rsquo;s times over those steps divided by the sum of their times. A step that the cost model prices without executing it, to size memory or graphs, is not counted. The shares say where a configuration&rsquo;s time goes, and so which pricing error moves a comparison of two configurations: two configurations that split their step time alike are compared alike whatever the error of one class.</p>
+<p><b>Where a step&rsquo;s time goes.</b> A <b>kernel class</b> is a group of kernels priced by one coefficient family: dense matrix multiplies, grouped expert multiplies, latent (MLA) attention, other attention (including linear attention), elementwise kernels (norm, rotary embedding, activation, quantisation), collectives and KV transfer. The uncovered host time of the core rule is a class of its own. A class&rsquo;s <b>critical-path share</b> of a step is the time the class adds to the step under the core rule, divided by the step&rsquo;s time. A device class adds its device time less its part of the overlap credit, which is taken from the classes in proportion to their times, and the host class adds the uncovered host time, so the shares of a step sum to one. The Result reports, for each pool and for decode steps, prefill steps and mixed steps apart (a phase in which no step executed has no shares), each class&rsquo;s share of the executed steps&rsquo; total time: the sum of the class&rsquo;s times over those steps divided by the sum of their times. A step that the cost model prices without executing it, to size memory or graphs, is not counted. The shares say where a configuration&rsquo;s time goes, and so which pricing error moves a comparison of two configurations: two configurations that split their step time alike are compared alike whatever the error of one class.</p>
 <p><b>What changes with an engine version.</b> Three kinds of coefficient have three kinds of key, and the rule keeps them apart.</p>
 <ul>
 <li><b>Launches.</b> The engine&rsquo;s lowering states every launch of a step (<span class="inv">SUB-3</span>, <span class="inv">SUB-6</span>), including the ones that a model graph does not carry, such as an unfused norm or a quantisation. A new engine version that launches differently is a change of lowering, tested against the engine&rsquo;s oracle (<span class="inv">FID-11</span>), and no coefficient is refitted for it.</li>
 <li><b>Device coefficients</b> (floors, rates, credits&rsquo; kernel parts) are keyed by kernel implementation and chip. They carry across engine versions that run the same kernel.</li>
-<li><b>Engine-path host coefficients</b> (the idle gap, per-step host work, the cover) are keyed by code identity. Only these are specific to an engine version, and a version whose code differs gets a transferred entry until it is measured (<a href="#s9-2">§9.2</a>).</li>
+<li><b>Engine-path host coefficients</b> (the idle gap, per-step host work, the cover) are keyed by code identity and host CPU, and never by model. Only these are specific to an engine version, and a version whose code differs gets a transferred entry until it is measured (<a href="#s9-2">§9.2</a>).</li>
 </ul>
 <ul class="invlist">
 <li><span class="inv">VAL-12</span> <span class="stmt">A step&rsquo;s time is its device time plus its uncovered host time. The uncovered host time lies between zero and the host issue time and falls as the host cover rises. A step is never shorter than the longer of its two parts when the cover is at most 1, and never longer than their sum. While no cover entry exists the cover is 0, and the step is the sum of the resources&rsquo; times, byte for byte as the same inputs gave before this rule. An engine that issues every launch synchronously has cover 0, whatever entry exists: each launch then waits for its kernel, and its host cost adds to the device time.</span><span class="enf"><b>Checked by:</b> a byte-identity test over the conformance scenarios with no cover entry; property tests of the bounds, of monotonicity in each part, and that more launches never shorten a step; a perturbation test (<span class="inv">SUB-11</span>) that changing the cover changes the price.</span></li>
 <li><span class="inv">VAL-13</span> <span class="stmt">A floor adds device time, and an overlap credit removes at most the concurrent device time it refers to, so the device time never falls below the longest single resource of the step. Without an entry, a floor, a credit and an engine-path device overhead are zero and change no price. A floor and a credit are device coefficients: each states that it measures device time (<span class="inv">VAL-9</span>) and is keyed by kernel implementation and chip, and a credit also by phase.</span><span class="enf"><b>Checked by:</b> property tests of the bounds; the byte-identity test of <span class="inv">VAL-12</span>; the validator rule of <span class="inv">VAL-9</span>; for each term, a test that fails when the term is dropped, swapped with its neighbour or read as its complement.</span></li>
-<li><span class="inv">VAL-14</span> <span class="stmt">An engine-path host coefficient is fitted against the launches the plan states at the code identity it is keyed to. An entry fitted against a plan that stated fewer launches is not reused for one that states more, and is marked transferred. A change of engine version changes launches only through the engine&rsquo;s lowering, and the coefficients that carry over are the device coefficients (<span class="inv">VAL-8</span>). An engine-path host coefficient is keyed by code identity and chip and never by model: a value that one model&rsquo;s measurement supports is, for any other model, a transferred entry that says so, and the model scope of <span class="inv">VAL-7</span> is for costs the general form does not explain.</span><span class="enf"><b>Checked by:</b> the priced-equals-launched comparison (<span class="inv">FID-11</span>) on every catalog chip an engine claims; a lookup test that a host entry whose recorded launch statement differs from the plan&rsquo;s is served as transferred.</span></li>
+<li><span class="inv">VAL-14</span> <span class="stmt">An engine-path host coefficient is fitted against the launches the plan states at the code identity it is keyed to. An entry fitted against a plan that stated fewer launches is not reused for one that states more, and is marked transferred. A change of engine version changes launches only through the engine&rsquo;s lowering, and the coefficients that carry over are the device coefficients (<span class="inv">VAL-8</span>). An engine-path host coefficient is keyed by code identity and host CPU and never by model: a value that one model&rsquo;s measurement supports is, for any other model, a transferred entry that says so, and the model scope of <span class="inv">VAL-7</span> is for costs the general form does not explain.</span><span class="enf"><b>Checked by:</b> the priced-equals-launched comparison (<span class="inv">FID-11</span>) on every catalog chip an engine claims; a lookup test that a host entry whose recorded launch statement differs from the plan&rsquo;s is served as transferred.</span></li>
 <li><span class="inv">VAL-15</span> <span class="stmt">A change to the composition rule, or to a coefficient it reads, that would change released prices ships only if the end-to-end gate shows that it improves on the simulator before the change: the typical error of both headline metrics falls overall, and no group of models is significantly worse by a paired sign test of per-point error, with hybrid models a group of their own. The error of time to first token is reported apart. A gain at kernel level does not stand in for this (<span class="inv">VAL-11</span>), and where nothing is meant to change the prices are identical to the byte.</span><span class="enf"><b>Checked by:</b> the whole-run gate (<span class="inv">VAL-6</span>), whose pre-registration lists the groups and the sign test; the byte gate for the unchanged cases.</span></li>
-<li><span class="inv">VAL-16</span> <span class="stmt">The class times of an executed step sum to the step&rsquo;s price, and the Result&rsquo;s class shares sum to one in every pool and phase. Reporting them changes no other field of the Result, and a step that is priced and not executed adds to no share.</span><span class="enf"><b>Checked by:</b> a test that, over a replayed run, the class times of the executed steps sum to their total; a test that a run with the shares reported and the same run without them agree on every other field, byte for byte; a test that a dry pricing step leaves the shares as they were.</span></li>
+<li><span class="inv">VAL-16</span> <span class="stmt">The class times of an executed step sum to the step&rsquo;s price. For each pool and each phase (decode, prefill, mixed) in which a step executed, the Result&rsquo;s class shares sum to one, to the precision the Result states them. Reporting them changes no other field of the Result, and a step that is priced and not executed adds to no share.</span><span class="enf"><b>Checked by:</b> a test that, over a replayed run, the class times of the executed steps sum to their total; a test that a run with the shares reported and the same run without them agree on every other field, byte for byte; a test that a dry pricing step leaves the shares as they were.</span></li>
 </ul>
 
 <!-- ============================================================ -->
 <h2 id="s10"><span class="secno">10</span>The data ledger</h2>
 
 <h3 id="s10-1">10.1 Sources</h3>
-<p>The ledger (<code>substrate/catalog/ledger/</code>) lists every measured unit from every data source, with each unit’s role. It holds these sources:</p>
+<p>The ledger lists every measured unit from every data source, with each unit’s role. Each source has a <b>source adapter</b>: the code under <code>substrate/ledger/</code> that reads the source at its pinned revision and writes its unit list and ingest report into <code>substrate/catalog/ledger/</code>, where the ledger is kept (<span class="inv">X2</span>). The ledger holds these sources:</p>
 <ul>
 <li><b>SemiAnalysis InferenceX</b>: end-to-end serving benchmarks for vLLM, SGLang and other engines, plus collective (CollectiveX) and operator (OperatorX) benchmarks, agent traces and speculative acceptance curves.</li>
 <li><b>NVIDIA AISimulate</b>: operator sweeps per chip, under vLLM, SGLang and TRT-LLM.</li>
@@ -1294,7 +1294,7 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <li><b>SGLang’s nightly benchmark metrics</b> (<code>sglang-nightly</code>): the consolidated metrics that each run of SGLang’s nightly workflow publishes, one test case (a model, a GPU configuration, a partition and the resolved server arguments) with its benchmark rows.</li>
 <li><b>SGLang’s CI profiler traces</b> (<code>sglang-traces</code>): the published kernel timelines of SGLang’s CI runs, one file per phase, batch size and input length. The ledger reads only the listing of the traces and the content hash of each file; no trace content is committed.</li>
 </ul>
-<p>The last three are <b>training-only</b> sources: their units take only the fit, select and validate roles (<a href="#s10-2">§10.2</a>). Any other source, such as the team’s own private runs, joins by the procedure of <a href="#s12-2">§12.2</a>, and is training-only too.</p>
+<p>The last three are published engine runs, and <b>training-only</b> sources: their units take only the fit, select and validate roles (<a href="#s10-2">§10.2</a>). Any source added after them, such as the team’s own private runs, joins by the procedure of <a href="#s12-2">§12.2</a>, and is training-only too.</p>
 
 <h3 id="s10-2">10.2 Units, identities and roles</h3>
 <p>A <b>unit</b> is the smallest piece of data the ledger assigns a role to:</p>
@@ -1319,9 +1319,9 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <tr><td>AISimulate</td><td>source, file path, git blob hash, sweep point</td></tr>
 <tr><td>Forward-pass dataset</td><td>source, dataset revision, model, chip, layout, regime</td></tr>
 <tr><td>configiq</td><td>source, plus every column of the row that is not a measured value, in the dataset’s own names (model, accelerator, backend, release, tensor parallelism, input and output lengths, concurrency, prefix settings, speculative decoding, memory and sequence limits, quantisation and the pairing id). All keys are present; a value the row lacks is JSON <code>null</code>, a number with no fraction is an integer, and a string is kept as written. The dataset records no run id or date, so rows with the same identifying fields and different measured values are one unit holding several measurements. A row with no successful request is not one.</td></tr>
-<tr><td>vLLM CI performance runs</td><td>source, commit, model, hardware, benchmark name and a configuration hash. The commit is read from the container image tag. The configuration hash is the SHA-256 of the canonical JSON of the row’s tensor-parallel size, concurrency, input and output lengths, precision and image repository, and the matched recipe’s serving arguments. The role key is the same fields.</td></tr>
-<tr><td>SGLang nightly metrics</td><td>source, nightly run id, commit, test name, model, hardware, partition and the SHA-256 of the resolved server arguments. The role key keeps the commit, test name, model and hardware, so a test case shares one role across its partitions and re-runs at a commit.</td></tr>
-<tr><td>SGLang CI traces</td><td>source and the trace file’s path, which names the run, the server configuration, the time and the file. The role key is the file.</td></tr>
+<tr><td>vLLM CI performance runs</td><td>source, commit, model, hardware, benchmark name and a configuration hash. The commit is read from the container image tag. The configuration hash is the SHA-256 of the canonical JSON of the row’s tensor-parallel size, concurrency, input and output lengths, precision and image repository, and the matched recipe’s serving arguments. The role key is the model, hardware, benchmark name and configuration hash, and leaves out the commit, so one configuration shares a role across commits.</td></tr>
+<tr><td>SGLang nightly metrics</td><td>source, nightly run id, commit, test name, model, hardware, partition and the SHA-256 of the resolved server arguments. The role key keeps the test name, model and hardware, and leaves out the commit, so a test case shares one role across its partitions, re-runs and commits.</td></tr>
+<tr><td>SGLang CI traces</td><td>source and the trace file’s path, which names the run, the server configuration, the time and the file. The role key is the server configuration and the file name, and leaves out the run, so the same file of two runs shares a role.</td></tr>
 </tbody></table></div>
 
 <p>Each unit has exactly one <b>role</b>:</p>
@@ -1344,6 +1344,7 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <li>CollectiveX, OperatorX and AISimulate: the run or file, so a sweep shares a role.</li>
 <li>Forward-pass dataset: the source, revision, model, chip and layout.</li>
 <li>configiq: every identifying field except the concurrency.</li>
+<li>vLLM CI performance runs, SGLang nightly metrics and SGLang CI traces: the fields of their rows in the table above. Each key leaves out what varies between near-copies: the commit for the first two, the run for traces.</li>
 </ul>
 <p>The role is <code>HMAC-SHA-256(partition secret, role_key) mod 100</code>, compared with cut-points fixed per source in the ledger. The HMAC’s message is the canonical JSON of the role key, and its digest is read as a big-endian unsigned integer. Only the SHA-256 of the partition secret is committed (<span class="inv">D7</span>). The ledger records who generated the secret, when, and who owns its rotation.</p>
 <p>The draw is random by role key and controls no dimension, so the sibling of a held unit may be a fit unit. Held-out accuracy therefore measures generalisation across configurations of deployment families that the fit units already cover. Generalisation to a chip or model with no fit unit is measured by leave-one-out runs in the error job (<span class="inv">VAL-5</span>) and is published as such. The ledger report lists, for each source, how many role keys hold each role, by chip and by model family, and names any chip or family with no held-out key, so that a new partition version can address it.</p>
@@ -1354,8 +1355,8 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <li>the cut-points, the partition version and the hash of the partition secret;</li>
 <li>the legacy table and any alias tables (below).</li>
 </ul>
-<p><b>The source supplies the units; a pull request does not.</b> The ingest tool generates the unit list from the pinned source revision, in one canonical form, and CI regenerates it and requires a byte-for-byte match where the source can be fetched with no secret and no restore (<span class="inv">D4</span>). Each measurement belongs to exactly one unit, recognised by the SHA-256 of the canonical JSON of the record’s measured values. A record that reports an error, or whose measured values are empty, is left out and counted. The conclusion of the benchmark run, such as a failed matrix, is recorded on the unit and does not remove it, because a run that fails in one job still writes real measurements from the others.</p>
-<p>A source can store one measurement as several records, as when each attempt of a run becomes its own row. The ingest tool applies these rules:</p>
+<p><b>The source supplies the units; a pull request does not.</b> The source adapter generates the unit list from the pinned source revision, in one canonical form, and CI regenerates it and requires a byte-for-byte match where the source can be fetched with no secret and no restore (<span class="inv">D4</span>). Each measurement belongs to exactly one unit, recognised by the SHA-256 of the canonical JSON of the record’s measured values. A record that reports an error, or whose measured values are empty, is left out and counted. The conclusion of the benchmark run, such as a failed matrix, is recorded on the unit and does not remove it, because a run that fails in one job still writes real measurements from the others.</p>
+<p>A source can store one measurement as several records, as when each attempt of a run becomes its own row. The source adapter applies these rules:</p>
 <ul>
 <li>Records with the same identifying fields and measured values are one unit. The tool keeps the record with the smallest source row id (for a file source, the path and then the line) and lists the others as duplicates. The choice cannot change the unit’s identifier or role; it decides only which record’s other fields, such as the image digest and server log, the unit carries, and a field only a duplicate records comes from the duplicate with the smallest row id that records it.</li>
 <li>Records with the same identifying fields and different measured values are one unit holding each measurement. Their spread is the measurement’s own noise (<span class="inv">COV-10</span>).</li>
@@ -1383,39 +1384,43 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <h4>Three properties of the rule</h4>
 <ul>
 <li><b>Append-only.</b> Roles for new units are drawn inside the secret-holding jobs, the first time a unit appears and before any job uses it. An existing unit keeps its role unless a new partition version says otherwise. Maintainer practice: a maintainer with write access approves a new partition version.</li>
-<li><b>Legacy units keep their old side.</b> A partition made before the ledger existed is carried over through <code>ledger/legacy-map.yaml</code>. Each legacy unit keeps its old label, fit side or held side, and the keyed rule chooses only within that side: <code>fit</code> or <code>select</code>, <code>held</code> or <code>anchor</code>. A unit whose legacy records carry both labels takes the fit side, because data that was fitted on cannot judge a fit; so does a new unit whose role key holds legacy units of both sides. A coefficient fitted from legacy records cites their units, and a release refuses it while any cited unit is in <code>select</code>; it is refitted from the <code>fit</code> list first (<span class="inv">D1</span>). The ingest tool generates the map and commits it with the legacy table.</li>
-<li><b>Stable when identities are recomputed.</b> If a source renames a field, or a change to the ingest tool changes how identifying fields or role keys are computed, the affected identifiers change and units would be redrawn: a held unit could become a fit unit. So such a change ships an alias table from old to new <code>unit_id</code> and role key, and an aliased unit keeps its role. CI generates the table by running the merge-base and candidate ingest tools on the same pinned source revision and pairing the identities each gives the same records. A change whose aliases would give one new unit or role key two roles needs a new partition version. The ingest code detects such a change from the source’s contract version (<a href="#s12-2">§12.2</a>).</li>
+<li><b>Legacy units keep their old side.</b> A partition made before the ledger existed is carried over through <code>ledger/legacy-map.yaml</code>. Each legacy unit keeps its old label, fit side or held side, and the keyed rule chooses only within that side: <code>fit</code> or <code>select</code>, <code>held</code> or <code>anchor</code>. A unit whose legacy records carry both labels takes the fit side, because data that was fitted on cannot judge a fit; so does a new unit whose role key holds legacy units of both sides. A coefficient fitted from legacy records cites their units, and a release refuses it while any cited unit is in <code>select</code>; it is refitted from the <code>fit</code> list first (<span class="inv">D1</span>). The source adapter generates the map and commits it with the legacy table.</li>
+<li><b>Stable when identities are recomputed.</b> If a source renames a field, or a change to a source adapter changes how identifying fields or role keys are computed, the affected identifiers change and units would be redrawn: a held unit could become a fit unit. So such a change ships an alias table from old to new <code>unit_id</code> and role key, and an aliased unit keeps its role. CI generates the table by running the merge-base and candidate source adapters on the same pinned source revision and pairing the identities each gives the same records. A change whose aliases would give one new unit or role key two roles needs a new partition version. The ingest code detects such a change from the source’s contract version (<a href="#s12-2">§12.2</a>).</li>
 </ul>
 <p>When a partition version is retired, its partition secret is published. The committed hash then lets anyone check that the split was drawn as claimed.</p>
 
 
 <figure class="fig-wide">
-<svg viewBox="0 0 960 300" role="img" aria-label="Data ledger. Pinned sources feed the ledger, which assigns each unit exactly one role by a keyed draw. Fit units feed coefficient fitting, select units feed choosing between methods, validate units feed error measurement, held units feed landing gates, and anchor units feed the dashboard. A check joins every consumer's citations and fails if any unit appears under two roles.">
+<svg viewBox="0 0 960 350" role="img" aria-label="Data ledger. Seven pinned sources feed the ledger: InferenceX, AISimulate, the forward-pass dataset, configiq, and three training-only sources, vLLM's CI performance runs, SGLang's nightly metrics and SGLang's CI traces. The ledger assigns each unit exactly one role by a keyed draw. Fit units feed coefficient fitting, select units feed choosing between methods, validate units feed error measurement, held units feed landing gates, and anchor units feed the dashboard. A check joins every consumer's citations and fails if any unit appears under two roles.">
 <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
-<rect class="box" x="20" y="30" width="190" height="56" rx="6"/><text class="t-title" x="115" y="54" text-anchor="middle">InferenceX</text><text class="t-small" x="115" y="72" text-anchor="middle">archive hash; row id + hash</text>
-<rect class="box" x="20" y="110" width="190" height="56" rx="6"/><text class="t-title" x="115" y="134" text-anchor="middle">AISimulate</text><text class="t-small" x="115" y="152" text-anchor="middle">git commit</text>
-<rect class="box" x="20" y="190" width="190" height="56" rx="6"/><text class="t-title" x="115" y="214" text-anchor="middle">forward-pass data</text><text class="t-small" x="115" y="232" text-anchor="middle">dataset revision</text>
-<rect class="box acc" x="270" y="70" width="170" height="140" rx="8"/><text class="t-title" x="355" y="98" text-anchor="middle">ledger</text><text class="t-small" x="355" y="122" text-anchor="middle">unit_id from source</text><text class="t-small" x="355" y="136" text-anchor="middle">fields only</text><text class="t-small" x="355" y="164" text-anchor="middle">role rule:</text><text class="t-small" x="355" y="178" text-anchor="middle">secret + cut-points</text>
-<path class="edge" d="M210,58 L270,110" marker-end="url(#a4)"/><path class="edge" d="M210,138 L270,140" marker-end="url(#a4)"/><path class="edge" d="M210,218 L270,170" marker-end="url(#a4)"/>
+<rect class="box" x="20" y="10" width="190" height="38" rx="6"/><text class="t-title" x="115" y="26" text-anchor="middle">InferenceX</text><text class="t-small" x="115" y="41" text-anchor="middle">archive hash; row id + hash</text>
+<rect class="box" x="20" y="56" width="190" height="38" rx="6"/><text class="t-title" x="115" y="72" text-anchor="middle">AISimulate</text><text class="t-small" x="115" y="87" text-anchor="middle">git commit</text>
+<rect class="box" x="20" y="102" width="190" height="38" rx="6"/><text class="t-title" x="115" y="118" text-anchor="middle">forward-pass data</text><text class="t-small" x="115" y="133" text-anchor="middle">dataset revision</text>
+<rect class="box" x="20" y="148" width="190" height="38" rx="6"/><text class="t-title" x="115" y="164" text-anchor="middle">configiq</text><text class="t-small" x="115" y="179" text-anchor="middle">dataset revision; anchor only</text>
+<rect class="box" x="20" y="194" width="190" height="38" rx="6"/><text class="t-title" x="115" y="210" text-anchor="middle">vLLM CI performance</text><text class="t-small" x="115" y="225" text-anchor="middle">commit; training only</text>
+<rect class="box" x="20" y="240" width="190" height="38" rx="6"/><text class="t-title" x="115" y="256" text-anchor="middle">SGLang nightly</text><text class="t-small" x="115" y="271" text-anchor="middle">run id; training only</text>
+<rect class="box" x="20" y="286" width="190" height="38" rx="6"/><text class="t-title" x="115" y="302" text-anchor="middle">SGLang CI traces</text><text class="t-small" x="115" y="317" text-anchor="middle">listing hash; training only</text>
+<rect class="box acc" x="270" y="60" width="170" height="220" rx="8"/><text class="t-title" x="355" y="100" text-anchor="middle">ledger</text><text class="t-small" x="355" y="130" text-anchor="middle">unit_id from source</text><text class="t-small" x="355" y="144" text-anchor="middle">fields only</text><text class="t-small" x="355" y="190" text-anchor="middle">role rule:</text><text class="t-small" x="355" y="204" text-anchor="middle">secret + cut-points</text>
+<path class="edge" d="M210,29 L270,85" marker-end="url(#a4)"/><path class="edge" d="M210,75 L270,110" marker-end="url(#a4)"/><path class="edge" d="M210,121 L270,135" marker-end="url(#a4)"/><path class="edge" d="M210,167 L270,160" marker-end="url(#a4)"/><path class="edge" d="M210,213 L270,185" marker-end="url(#a4)"/><path class="edge" d="M210,259 L270,210" marker-end="url(#a4)"/><path class="edge" d="M210,305 L270,235" marker-end="url(#a4)"/>
 <g>
-<rect class="box" x="500" y="20" width="120" height="34" rx="5"/><text class="t-title" x="560" y="42" text-anchor="middle">fit</text>
-<rect class="box" x="500" y="66" width="120" height="34" rx="5"/><text class="t-title" x="560" y="88" text-anchor="middle">select</text>
-<rect class="box" x="500" y="112" width="120" height="34" rx="5"/><text class="t-title" x="560" y="134" text-anchor="middle">validate</text>
-<rect class="box" x="500" y="158" width="120" height="34" rx="5"/><text class="t-title" x="560" y="180" text-anchor="middle">held</text>
-<rect class="box" x="500" y="204" width="120" height="34" rx="5"/><text class="t-title" x="560" y="226" text-anchor="middle">anchor</text>
+<rect class="box" x="500" y="42" width="120" height="34" rx="5"/><text class="t-title" x="560" y="64" text-anchor="middle">fit</text>
+<rect class="box" x="500" y="96" width="120" height="34" rx="5"/><text class="t-title" x="560" y="118" text-anchor="middle">select</text>
+<rect class="box" x="500" y="150" width="120" height="34" rx="5"/><text class="t-title" x="560" y="172" text-anchor="middle">validate</text>
+<rect class="box" x="500" y="204" width="120" height="34" rx="5"/><text class="t-title" x="560" y="226" text-anchor="middle">held</text>
+<rect class="box" x="500" y="258" width="120" height="34" rx="5"/><text class="t-title" x="560" y="280" text-anchor="middle">anchor</text>
 </g>
-<path class="edge" d="M440,110 L500,37" marker-end="url(#a4)"/><path class="edge" d="M440,125 L500,83" marker-end="url(#a4)"/><path class="edge" d="M440,140 L500,129" marker-end="url(#a4)"/><path class="edge" d="M440,160 L500,175" marker-end="url(#a4)"/><path class="edge" d="M440,175 L500,221" marker-end="url(#a4)"/>
+<path class="edge" d="M440,100 L500,59" marker-end="url(#a4)"/><path class="edge" d="M440,135 L500,113" marker-end="url(#a4)"/><path class="edge" d="M440,170 L500,167" marker-end="url(#a4)"/><path class="edge" d="M440,205 L500,221" marker-end="url(#a4)"/><path class="edge" d="M440,240 L500,275" marker-end="url(#a4)"/>
 <g>
-<rect class="box soft" x="680" y="20" width="260" height="34" rx="5"/><text x="810" y="42" text-anchor="middle">coefficient registry writers</text>
-<rect class="box soft" x="680" y="66" width="260" height="34" rx="5"/><text x="810" y="88" text-anchor="middle">choosing methods and forms</text>
-<rect class="box soft" x="680" y="112" width="260" height="34" rx="5"/><text x="810" y="134" text-anchor="middle">method error (VAL-5)</text>
-<rect class="box soft" x="680" y="158" width="260" height="34" rx="5"/><text x="810" y="180" text-anchor="middle">landing gates (VAL-6)</text>
-<rect class="box soft" x="680" y="204" width="260" height="34" rx="5"/><text x="810" y="226" text-anchor="middle">accuracy dashboard (anchor only)</text>
+<rect class="box soft" x="680" y="42" width="260" height="34" rx="5"/><text x="810" y="64" text-anchor="middle">coefficient registry writers</text>
+<rect class="box soft" x="680" y="96" width="260" height="34" rx="5"/><text x="810" y="118" text-anchor="middle">choosing methods and forms</text>
+<rect class="box soft" x="680" y="150" width="260" height="34" rx="5"/><text x="810" y="172" text-anchor="middle">method error (VAL-5)</text>
+<rect class="box soft" x="680" y="204" width="260" height="34" rx="5"/><text x="810" y="226" text-anchor="middle">landing gates (VAL-6)</text>
+<rect class="box soft" x="680" y="258" width="260" height="34" rx="5"/><text x="810" y="280" text-anchor="middle">accuracy dashboard (anchor only)</text>
 </g>
-<path class="edge" d="M620,37 L680,37" marker-end="url(#a4)"/><path class="edge" d="M620,83 L680,83" marker-end="url(#a4)"/><path class="edge" d="M620,129 L680,129" marker-end="url(#a4)"/><path class="edge" d="M620,175 L680,175" marker-end="url(#a4)"/><path class="edge" d="M620,221 L680,221" marker-end="url(#a4)"/>
-<text class="t-ok" x="560" y="274" text-anchor="middle">D2: no unit has two roles</text>
+<path class="edge" d="M620,59 L680,59" marker-end="url(#a4)"/><path class="edge" d="M620,113 L680,113" marker-end="url(#a4)"/><path class="edge" d="M620,167 L680,167" marker-end="url(#a4)"/><path class="edge" d="M620,221 L680,221" marker-end="url(#a4)"/><path class="edge" d="M620,275 L680,275" marker-end="url(#a4)"/>
+<text class="t-ok" x="560" y="338" text-anchor="middle">D2: no unit has two roles</text>
 </svg>
-<figcaption><b>Figure 4. Each unit has one role, and only held-out roles yield accuracy.</b> Roles are computed from the partition secret inside the jobs that hold it. Every consumer records the units it read, and a nightly join fails if any unit was read under two roles (<span class="inv">D2</span>).</figcaption>
+<figcaption><b>Figure 4. Each unit has one role, and only held-out roles yield accuracy.</b> The three training-only sources take only the fit, select and validate roles, and configiq only the anchor role. Roles are computed from the partition secret inside the jobs that hold it. Every consumer records the units it read, and a nightly join fails if any unit was read under two roles (<span class="inv">D2</span>).</figcaption>
 </figure>
 <h3 id="s10-3">10.3 Using each source fully</h3>
 <div class="tbl"><table>
@@ -1437,7 +1442,7 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <li><span class="inv">D1</span> <span class="stmt">Every value computed from ledger units cites them, whatever its method. A fitted coefficient cites only units whose role is <code>fit</code>. <code>assumed</code> means no data unit influenced the value.</span><span class="enf"><b>Checked by:</b> a validator rule; the fitting scripts, which write the units they read.</span></li>
 <li><span class="inv">D2</span> <span class="stmt">No unit is read under two roles across all consumers.</span><span class="enf"><b>Checked by:</b> a nightly join over every consumer’s record of the units it read, run inside the gate job.</span></li>
 <li><span class="inv">D3</span> <span class="stmt">Every source revision is pinned by commit, hash or run id. “latest”, “main” and “unknown” are refused. A live feed joins the ledger continuously, each row pinned by its record id and the SHA-256 of its content. A frozen archive owns the record ids up to its cutoff and the feed owns the ids above it; a row at or below the cutoff is never pulled again from the feed, because the two can report one row’s numbers differently. Ingest reads both together, so a run whose records straddle the cutoff keeps one measured date and its units keep one identity.</span><span class="enf"><b>Checked by:</b> a ledger check that refuses <code>latest</code>, <code>main</code> and <code>unknown</code> as revisions and any live row without an id and a hash; a test with a run whose records straddle the cutoff, whose units keep one date.</span></li>
-<li><span class="inv">D4</span> <span class="stmt">Roles are drawn by the keyed rule, per role key, so every unit sharing a role key has the same role, except a legacy unit, which keeps its legacy side (§10.2). Roles are append-only, and the ledger stores no role except in the two published lists. A change to a source’s identifying fields, or to how the ingest tool computes them or role keys, ships an alias table, and aliased units keep their roles.</span><span class="enf"><b>Checked by:</b> a check against the ledger at the pull request’s merge base that every unit keeps its <code>unit_id</code> and role key, or is covered by an alias table or a new partition version; a check that each alias table equals the generated one; a check that no committed file lists roles, other than the published lists and the legacy labels; a check that the committed unit list equals the ingest tool’s output, for each source that can be fetched with no secret and no restore. <b>Maintainer practice</b> (<a href="#s4-kinds">§4.2</a>): for a source that must be restored first, such as the InferenceX dump, a maintainer regenerates the unit list locally when the source’s pinned revision or the ingest tool changes, and records the byte-for-byte match in the pull request.</span></li>
+<li><span class="inv">D4</span> <span class="stmt">Roles are drawn by the keyed rule, per role key, so every unit sharing a role key has the same role, except a legacy unit, which keeps its legacy side (§10.2). Roles are append-only, and the ledger stores no role except in the two published lists. A change to a source’s identifying fields, or to how the source adapter computes them or role keys, ships an alias table, and aliased units keep their roles.</span><span class="enf"><b>Checked by:</b> a check against the ledger at the pull request’s merge base that every unit keeps its <code>unit_id</code> and role key, or is covered by an alias table or a new partition version; a check that each alias table equals the generated one; a check that no committed file lists roles, other than the published lists and the legacy labels; a check that the committed unit list equals the source adapter’s output, for each source that can be fetched with no secret and no restore. <b>Maintainer practice</b> (<a href="#s4-kinds">§4.2</a>): for a source that must be restored first, such as the InferenceX dump, a maintainer regenerates the unit list locally when the source’s pinned revision or the source adapter changes, and records the byte-for-byte match in the pull request.</span></li>
 <li><span class="inv">D5</span> <span class="stmt">A coefficient’s fit data exercised the kernel implementation the coefficient is keyed by, meaning the same library, variant and kernel hash (<code>CodeHash</code>). Otherwise it is a <code>transferred</code> value with a stated rule.</span><span class="enf"><b>Checked by:</b> a validator rule on the fit units’ kernel implementation.</span></li>
 <li><span class="inv">D6</span> <span class="stmt">Only redistributable artefacts are committed. CI gates run on redistributable fixtures, and a nightly job checks the fixtures agree with the full data.</span><span class="enf"><b>Checked by:</b> a check that every committed data file is listed in the ledger as redistributable; a nightly job comparing fixtures with the full data.</span></li>
 <li><span class="inv">D7</span> <span class="stmt">The partition secret is 256 random bits and a secret until its partition version is retired. Only the <code>fit</code> and <code>anchor</code> lists are published, by the release job. Results on <code>select</code>, <code>validate</code> and <code>held</code> units come only from the select job, the error job and the gate job, as aggregates over at least <code>min_points</code> role keys. No job that holds the partition secret runs code from a pull request. <br>A candidate job has no CI environment and a read-only token; its only output is a predictions file with a fixed schema and size limit, which the secret-holding job reads as untrusted input (<span class="inv">SUB-12</span>). A secret-holding job starts only from a workflow on its own repository’s default branch. <br>A new source’s first cut-points allot training roles only (<span class="inv">D9</span>) and join the current partition version, since no existing unit’s role moves. Changing an existing source’s cut-points or the partition secret, or reaching the evaluation budget (§10.2), is a new partition version.</span><span class="enf"><b>Checked by:</b> the partition secret is stored in one CI environment per repository (<code>inference-sim</code> and <code>accuracy-dashboard</code>) whose branch policy allows only <code>main</code>, available only to the release, select, error and gate jobs; a check that their outputs hold no per-unit rows and no aggregate under <code>min_points</code>; a test that the gate job refuses an evaluation past a partition version’s committed budget; a check against the merge base that refuses a changed cut-point or partition secret without a new partition version; a test that adding a source moves no existing unit’s role.</span></li>
@@ -1554,7 +1559,7 @@ Every step keeps the category and thinking mode, apart from a fallback category 
 <p>A reported value computed on a branch is labelled with its build and its data (<span class="inv">X8</span>), and as experimental unless both are exactly pinned and no overlay was used. It can be posted on a pull request and is never published as BLIS’s accuracy.</p>
 
 <h3 id="s11-8">11.8 Accuracy statistics</h3>
-<p>Every reported value and every gate uses these definitions. No other section defines them.</p>
+<p>Every reported value and every gate uses these definitions. The decision grades of <a href="#s15-6">§15.6</a> are defined there, and they use the intervals below.</p>
 <div class="tbl"><table>
 <caption>One definition of error, accuracy, distance and interval serves every reported value the dashboard publishes and every gate.</caption>
 <thead><tr><th>Term</th><th>Definition</th></tr></thead>
@@ -1950,11 +1955,18 @@ changes how a step is simulated.</p>
 
 <h3 id="s15-1">15.1 Which errors change a decision</h3>
 <p>A <b>decision case</b> is the set of points an operator chooses among: one model, workload and chip, with several
-configurations, each at several concurrencies. A point has three objectives: throughput per GPU (within a case the chip is fixed, so this orders points as throughput per dollar does), interactivity
-(1000 over the P90 inter-token latency in milliseconds) and the P90 time to first token. A point <b>dominates</b>
-another on a set of objectives when it is better on each of them by more than a factor 1&nbsp;+&nbsp;&epsilon;, where
-&epsilon; is the tolerance recorded in the stage&rsquo;s artifact (<span class="inv">DEC-5</span>). The <b>front</b> of a case is the set of its points that
-no point dominates, on each of the three two-objective sets and on all three objectives.</p>
+configurations, each at several concurrencies. A point has three objectives, each stated so that larger is better:</p>
+<ul>
+<li>throughput per GPU (within a case the chip is fixed, so this orders points as throughput per dollar does);</li>
+<li>interactivity, 1000 over the P90 inter-token latency in milliseconds;</li>
+<li>the P90 time to first token, through its reciprocal. In logarithms this is its negative.</li>
+</ul>
+<p>An <b>oriented log objective</b> is the natural logarithm of one of these. The tolerance &epsilon; is one number for
+all objectives, recorded in the stage&rsquo;s artifact (<span class="inv">DEC-5</span>). A point <b>dominates</b>
+another on a set of objectives when it is better on each oriented objective by more than a factor
+1&nbsp;+&nbsp;&epsilon;, that is, when each oriented log objective is higher by more than log(1&nbsp;+&nbsp;&epsilon;).
+The <b>front</b> of a case, on a set of objectives, is the set of its points that no point dominates on that set. There
+are four fronts: one for each of the three pairs of objectives, and one for all three.</p>
 <p>Write a simulated point&rsquo;s log error on each objective as a <b>shared error</b>, the mean of that error over
 the case&rsquo;s points, plus a <b>separating error</b>, the remainder. A shared error leaves every dominance relation,
 and so every front, unchanged, because it adds the same amount to both sides of each comparison. A separating error
@@ -1975,37 +1987,75 @@ so that away from the data the stage returns the simulator&rsquo;s prediction, r
 fitting folds, the registry&rsquo;s writer turns them into entries of method <code>calibrated</code>
 (<a href="#s9-2">§9.2</a>), and the next fit starts from those entries. The calibration stage never edits the
 registry itself.</p>
-<p>A point the simulator does not simulate, because no engine module models its layout, model or setting, has no
-prediction. The calibration stage then predicts it from the discrepancy alone, an interpolation between measured
-configurations. Such a point is an <b>estimated point</b>, not a simulated one, and is always labelled so
+<p>A point the simulator does not answer, because no engine module models its layout, model or setting, has no
+prediction. The model of <a href="#s15-3">§15.3</a> that reads the simulator&rsquo;s differences cannot place it. The
+calibration stage can still estimate its objectives from the discrepancy alone, an interpolation between measured
+configurations. When the calibration stage is present, those estimates are inputs to the decision stage&rsquo;s
+fallback model. The decision stage never depends on them: it places every unanswered point without the calibration
+stage. Such a point is an <b>estimated point</b>, not a simulated one, and is always labelled so
 (<span class="inv">DEC-3</span>).</p>
 
 <h3 id="s15-3">15.3 The decision stage</h3>
 <p>The decision stage (<code>substrate/decision/</code>) gives, for an ordered pair of points of one case and one
-front, the probability that the first dominates the second. Its inputs are differences between the two points: the
-simulator&rsquo;s predicted differences of the three objectives, the calibration stage&rsquo;s mean differences and
-spreads, and the differences of the two configurations&rsquo; parallel degrees, GPU counts, engine settings and
-concurrencies, together with properties of the case such as model size and chip figures. No model or chip identifier is
-an input. Because the simulator and calibration inputs are differences, a shared error cancels before it reaches the
-stage.</p>
-<p>The stage is an ensemble of gradient-boosted trees, one per front. It is monotone in each predicted difference: a
-larger predicted advantage of the first point never lowers the probability that it dominates. It is trained on both
-orderings of every pair, and its two estimates for a pair are normalised so that no two points dominate each other and
-the answer does not depend on the order in which the pair is presented. A point is on the predicted front unless some
-other point dominates it with probability above one half.</p>
+front, the probability that the first dominates the second. A point is <b>answered</b> on a front when the simulator
+ran it and gave a value for every objective of the front.</p>
+<p><b>Inputs.</b> The inputs are properties of the two setups and of the case. Between the two points: the
+simulator&rsquo;s predicted differences of the oriented log objectives, the calibration stage&rsquo;s mean differences
+and spreads when it is present, and the differences of their parallel degrees, GPU counts, engine settings and
+concurrencies. Of each setup: its layout and the engine that runs it. Of the case: model architecture properties (total
+and active parameters), chip properties (memory size, memory bandwidth, compute rate) and request lengths (input and
+output). The engine is a property of the setup, carried as a number and never as a name (<span class="inv">X2</span>).
+No identifier of a model, a chip or a data source is an input, so a model or chip the stage was not fitted on is
+described by its properties. Because the simulator and calibration inputs are differences, a shared error cancels
+before it reaches the stage. The artifact lists the inputs its models read.</p>
+<p><b>Two models for each front.</b> Each front has two models, each an ensemble of gradient-boosted trees.</p>
+<ul>
+<li>The <b>simulator model</b> reads all the inputs. It is monotone in each predicted difference: a larger predicted
+advantage of the first point never lowers the probability that it dominates. It is fitted on both orderings of every
+pair whose two points the simulator answered.</li>
+<li>The <b>fallback model</b> has the same inputs with the simulator&rsquo;s differences masked, so they are missing
+for every pair. It is fitted on both orderings of every pair, answered or not. It places any pair with a point that the
+simulator did not answer on the front. When the calibration stage is present, its estimates of an unanswered point
+(<a href="#s15-2">§15.2</a>) are among the fallback&rsquo;s inputs. Every point it places is labelled estimated
+(<span class="inv">DEC-3</span>).</li>
+</ul>
+<p>The stage thus places every point on every front, whether or not the simulator answered it, and with or without the
+calibration stage.</p>
+<p><b>Normalisation.</b> Either model gives two estimates for a pair, one for each order. They are normalised together:
+each estimate is divided by the larger of one and the sum of the two. The probabilities that each point dominates the
+other then sum to at most one, and the answer does not depend on the order in which the pair is presented. What remains
+of the unit mass is the probability that neither point dominates the other. It is zero when the two estimates sum to
+more than one (<span class="inv">DEC-4</span>).</p>
+<p>A point is on the predicted front of a set of objectives unless some other point dominates it, on that set, with
+probability above one half.</p>
 
 <h3 id="s15-4">15.4 Fitting the stages</h3>
 <p>Both stages are fitted offline by writer scripts in their directories, in the way coefficients are
-(<a href="#s9">§9</a>). A fit reads only training data in the sense of <a href="#s10-2">§10.2</a>: units with the role
-<code>fit</code> to fit, units with the role <code>select</code> to choose among candidate forms, settings and inputs,
-and units with the role <code>validate</code> to report typical error. It never reads a held-out unit.</p>
-<p>The decision stage reads calibration features. If the calibration features of a training case came from a
-calibration fitted on that case, they would be more accurate than the features of any new case, and the decision stage
-would weight them too heavily. The calibration features of every training case are therefore <b>cross-fitted</b>: the
-model&ndash;chip groups of the training data are divided into parts, and each case&rsquo;s features come from a fit
-that excluded its part (<span class="inv">DEC-2</span>).</p>
+(<a href="#s9">§9</a>). A fit reads only training data in the sense of <a href="#s10-2">§10.2</a>, and each use reads
+the role that §10.2 gives it:</p>
+<ul>
+<li>Fitting reads units with the role <code>fit</code>.</li>
+<li>Choosing among candidate forms, settings and inputs reads units with the role <code>select</code>, only through the
+select job.</li>
+<li>Reporting typical error reads units with the role <code>validate</code>, only through the error job.</li>
+</ul>
+<p>No fit reads a held-out unit.</p>
+<p><b>Training pairs.</b> A decision case can hold units of several roles. Training pairs are formed within a case, and
+only between points whose units have the same training role (<code>fit</code>, <code>select</code> or
+<code>validate</code>), so that each pair is read under one role (<span class="inv">D2</span>). A point whose unit is
+<code>held</code> or <code>anchor</code> is never in a training pair. Every training point has a ledger unit; a point
+with none is refused (<span class="inv">DEC-2</span>). A training point enters the pairs of a front only if its measured
+values include every objective of that front. A row of a training-only source (<a href="#s10-1">§10.1</a>) that records
+no P90 time to first token, for example, enters the fronts that do not use it and no other. A pair needs no simulator
+answer: a pair with an unanswered point trains the fallback model alone (<a href="#s15-3">§15.3</a>).</p>
+<p>The decision stage reads calibration features when the calibration stage is present. If the calibration features of
+a training case came from a calibration fitted on that case, they would be more accurate than the features of any new
+case, and the decision stage would weight them too heavily. The calibration features of every training case are
+therefore <b>cross-fitted</b>: the model&ndash;chip groups of the training data are divided into parts, and each
+case&rsquo;s features come from a fit that excluded its part (<span class="inv">DEC-2</span>).</p>
 <p>A fit writes its stage&rsquo;s artifact: the fitted parameters, the training data&rsquo;s content hash and role
-counts, the forms and settings the <code>select</code> units chose, and the writer&rsquo;s commit. An artifact is data
+counts, the forms and settings the <code>select</code> units chose, and the writer&rsquo;s commit. The decision stage&rsquo;s
+artifact also holds the certification of <a href="#s15-7">§15.7</a>. An artifact is data
 in the sense of <a href="#s3-3">§3.3</a>: it is embedded in the release and may be replaced by a path, so a candidate
 artifact can be judged before it lands.</p>
 
@@ -2017,58 +2067,115 @@ uses of the stages are added.</p>
 calibration stage&rsquo;s predictive mean and interval, and names the artifact that produced them.</li>
 <li><b><code>blis front</code>.</b> Given the <code>Result</code> documents of the candidates of one or more decision
 cases, it returns each point&rsquo;s predicted membership of each front, the probability that it is on each front,
-and, for any requested pair, the probability that one dominates the other. Estimated points are included and labelled.</li>
+and, for any requested pair, the probability that one dominates the other and whether the pair is certified
+(<a href="#s15-7">§15.7</a>). Estimated points are included and labelled.</li>
 </ul>
 <p>Search over which candidates to simulate belongs to the applications that call these commands
 (<a href="#s5-5">§5.5</a>). The stages know nothing of how candidates were chosen.</p>
 
 <h3 id="s15-6">15.6 How decisions are graded</h3>
 <p>The dashboard grades decisions as well as points, with its scoring harness and on held-out units only
-(<a href="#s11-7">§11.7</a>). For each decision case it reports three <b>decision grades</b>:</p>
+(<a href="#s11-7">§11.7</a>). A decision case that holds units of several roles is graded on its held and anchor points
+alone. Each of the three <b>decision grades</b> below is computed for each decision case and on each front. It is
+published only as an aggregate over cases and over model&ndash;chip groups, with the intervals of
+<a href="#s11-8">§11.8</a>, where a decision case is one cluster. An aggregate over fewer than <code>min_points</code>
+role keys is not shown (<span class="inv">D7</span>, <span class="inv">COV-13</span>).</p>
 <ul>
-<li><b>Front F1</b>: the precision, recall and F1 of the predicted front against the measured one, on each front, with
-a point that is not answered counted as predicted off the front, beside the F1 of the rule that calls every point a
-front point.</li>
-<li><b>Front distance</b>: the largest amount, in log units on the worst objective, by which a measured front point
-beats every predicted front point at their measured values.</li>
+<li><b>Front F1</b>: the precision, recall and F1 of the predicted front against the measured one, with
+a point that is not answered counted as predicted off the front (for the simulator alone; the stages place it),
+beside the F1 of the rule that calls every point a front point.</li>
+<li><b>Front distance</b>: the additive epsilon indicator, in oriented log units, at measured values. It is the smallest
+amount that, added to the oriented log objectives of every predicted front point, makes every measured front point
+weakly dominated by some predicted front point. Each point&rsquo;s objectives are its measured ones, and weak
+dominance is at least as good on every objective of the front. A value of zero or below means the predicted front covers
+the measured front. It is undefined when the predicted front is empty.</li>
 <li><b>Configuration order</b>: dominance is a partial order, so this grade uses only the pairs the measurements
 order: pairs of points of different configurations at the same concurrency of which one dominates the other on the
 front&rsquo;s objectives, by their measured values. It is the share of these pairs for which the dominating point is named.
-A stage names the point it gives the higher probability of dominating; the simulator alone names the point whose
-predicted objectives, each oriented so that larger is better, have the larger sum of logarithms. A pair with an
-unanswered point, or a tie, counts as not named. Pairs the measurements leave unordered (a trade-off, or a difference
+A stage names the point it gives the higher probability of dominating. The simulator alone names the point whose oriented
+log objectives of that front have the larger sum. A tie counts as not named, and so does a pair with an unanswered
+point under the simulator alone. Pairs the measurements leave unordered (a trade-off, or a difference
 within the tolerance) are judged by front F1 only.</li>
 </ul>
-<p>The grades are reported for the simulator alone, with the calibration stage, and with both stages, so that each
-stage&rsquo;s contribution is visible. An estimated point is graded with the others and also reported apart.</p>
+<p>Each grade is reported for three variants, so that each stage&rsquo;s contribution is visible: the simulator alone;
+with the decision stage; and with both stages, the calibration stage feeding the decision stage. The calibration stage
+alone is not a variant, because it cannot form a front. An estimated point is graded with the others and also reported
+apart.</p>
 
-<h3 id="s15-7">15.7 Invariants</h3>
+<h3 id="s15-7">15.7 Certified pairs</h3>
+<p>A grade says how good a stage is over many cases. An operator also asks, of one pair of points, whether the predicted
+relation can be relied on. The decision stage <b>certifies</b> some pairs for this. A certified pair, on one front, is
+one whose predicted relation (one point dominates, the other dominates, or neither does) stands further from changing
+than all but a share &alpha; of the separating errors seen in training. Certification is of pairs. The stage makes no
+statement that a point is on a front.</p>
+<p>The rule uses these quantities, all on one front, in oriented log units, with <i>e</i> = log(1&nbsp;+&nbsp;&epsilon;).</p>
+<ul>
+<li>The <b>predicted differences</b> of an ordered pair (<i>p</i>, <i>q</i>) are, for each objective of the front, the
+simulator&rsquo;s prediction for <i>p</i> less its prediction for <i>q</i>. The simulator predicts <i>p</i> to dominate
+<i>q</i> when every predicted difference is above <i>e</i>.</li>
+<li>The <b>margin</b> of an ordered pair says how far the predicted differences stand beyond the tolerance. When
+<i>p</i> is predicted to dominate <i>q</i>, it is the smallest of the amounts by which the differences exceed <i>e</i>.
+Otherwise it is the largest of the amounts by which they fall short of <i>e</i>. It is the size of the shift, applied to
+every difference together, that would change the predicted relation of that ordering. A pair has two orderings, and the
+<b>pair&rsquo;s margin</b> is the smaller of their two margins.</li>
+<li>The <b>separating error</b> of a pair is the largest, over the objectives of the front, of the absolute difference
+between the two points&rsquo; errors, where a point&rsquo;s error on an objective is its predicted value less its
+measured value. A shared error cancels in it (<a href="#s15-1">§15.1</a>).</li>
+<li>An <b>eligible training pair</b> is a training pair (<a href="#s15-4">§15.4</a>) of one case whose two points the
+simulator answered on the front, with different configurations at the same concurrency, of which one measurably
+dominates the other: by its measured values it is better on every objective of the front by more than the tolerance.</li>
+</ul>
+<p><b>The bound.</b> For each front, the bound is the (1&nbsp;&minus;&nbsp;&alpha;) quantile of the separating errors of
+the eligible training pairs of all training cases, taken as the smallest value in the sample at or above the quantile.
+A front with fewer than a minimum number of eligible training pairs has no bound and certifies nothing. The bound uses
+training pairs only (<span class="inv">DEC-2</span>) and nothing of the case being asked about.</p>
+<p><b>The rule.</b> A pair is certified on a front when the front has a bound, the simulator answered both points on the
+front, and the pair&rsquo;s margin exceeds the bound, strictly. A pair with an estimated point is never certified.</p>
+<p>&alpha; is a target, not a guarantee. The eligible pairs are the training pairs with a measured winner, a new case
+may differ from them, and the bound is a quantile of a sample. The artifact therefore records &alpha;, the minimum,
+and each front&rsquo;s bound with the number of pairs behind it, and reports with them how often the certified pairs
+were right on pairs held out of the bound&rsquo;s fit: the share of certified pairs with a measured winner whose
+predicted relation is the measured one.</p>
+
+<h3 id="s15-8">15.8 Invariants</h3>
 <ul class="invlist">
 <li><span class="inv">DEC-1</span> <span class="stmt">The calibration and decision stages change no simulated value: a
 run with or without them produces the same simulated values and the same events.</span><span class="enf"><b>Checked
 by:</b> the byte gate (<span class="inv">SIM-4</span>) on runs with and without calibrated output.</span></li>
-<li><span class="inv">DEC-2</span> <span class="stmt">A fit of either stage reads only training data, and the calibration
+<li><span class="inv">DEC-2</span> <span class="stmt">A fit of either stage reads only the points of ledger units with a training
+role, each pair of points under one role; a point with no ledger unit is refused; and the calibration
 features of each training case of the decision stage come from a fit that excluded that case&rsquo;s model&ndash;chip
 group.</span><span class="enf"><b>Checked by:</b> the writer&rsquo;s role check against the ledger; a test that a
-held-out unit in its input makes the writer fail; a test that the cross-fitting parts are disjoint by model&ndash;chip
+held-out unit, or a point with no ledger unit, in its input makes the writer fail; a test that a pair of points of two
+roles is not formed; a test that the cross-fitting parts are disjoint by model&ndash;chip
 group.</span></li>
-<li><span class="inv">DEC-3</span> <span class="stmt">Every value the stages return for a point that was not simulated is
-labelled estimated, in the <code>Result</code>, in <code>blis front</code>&rsquo;s output and in every grade that
+<li><span class="inv">DEC-3</span> <span class="stmt">Every value the stages return for a point the simulator did not answer
+is labelled estimated, in the <code>Result</code>, in <code>blis front</code>&rsquo;s output and in every grade that
 counts it.</span><span class="enf"><b>Checked by:</b> schema validation and a test on a scenario the engine modules
 refuse.</span></li>
 <li><span class="inv">DEC-4</span> <span class="stmt">The decision stage&rsquo;s inputs from the simulator and the
 calibration stage are differences between the two points of a pair, so one constant per objective added to every point
 of a case leaves its output unchanged; it is monotone in each predicted difference; and, for every pair, its
-probabilities that each point dominates the other sum to at most one and do not depend on the order of the
-pair.</span><span class="enf"><b>Checked by:</b> property tests over random case offsets and random pairs of the training
+probabilities that each point dominates the other, normalised together, sum to at most one and do not depend on the
+order of the pair; and no input is an identifier of a model, a chip or a data source.</span><span class="enf"><b>Checked by:</b> property tests over random case offsets and random pairs of the training
 data.</span></li>
 <li><span class="inv">DEC-5</span> <span class="stmt">Each stage ships as one artifact per release that records its
-training data&rsquo;s content hash and role counts, the forms and settings chosen, the dominance tolerance &epsilon; and
-the writer&rsquo;s commit; the stage, the dashboard&rsquo;s decision grades and <code>blis front</code> use that one
+training data&rsquo;s content hash and role counts, the forms and settings chosen, the dominance tolerance &epsilon;, the certification of <span class="inv">DEC-6</span>
+and the writer&rsquo;s commit; the stage, the dashboard&rsquo;s decision grades and <code>blis front</code> use that one
 &epsilon;; and a new artifact lands only with its held-out decision grades from the scoring harness, against those of the
 artifact it replaces and of the simulator alone.</span><span class="enf"><b>Checked by:</b> the writer&rsquo;s
 <code>--check</code> and the validators; the dashboard&rsquo;s test that it grades with the artifact&rsquo;s
 &epsilon;; the landing gate (<span class="inv">VAL-6</span>), extended to artifacts.</span></li>
+<li><span class="inv">DEC-6</span> <span class="stmt">A pair is certified on a front only when the front has a bound,
+the simulator answered both points on it, and the pair&rsquo;s margin exceeds the bound strictly. A front&rsquo;s bound
+is the (1&nbsp;&minus;&nbsp;&alpha;) quantile of the separating errors of its eligible training pairs, and there is none
+when they number fewer than the minimum, so that nothing is certified on the front. A pair with an estimated point is
+never certified. The artifact records &alpha;, the minimum, each bound and the pairs behind it, and the share of
+certified pairs that were right on pairs held out of the bound&rsquo;s fit.</span><span class="enf"><b>Checked
+by:</b> tests that a front with fewer eligible pairs than the minimum certifies nothing, that a pair whose margin equals
+the bound is not certified, that a pair with an estimated point is not certified, and that a bound is unchanged by a
+held-out unit added to the writer&rsquo;s input (the role check of <span class="inv">DEC-2</span>); the
+writer&rsquo;s <code>--check</code>.</span></li>
 </ul>
 <!-- ============================================================ -->
 <h2 id="appA"><span class="secno">A</span>Rule index</h2>
@@ -2083,7 +2190,7 @@ artifact it replaces and of the simulator alone.</span><span class="enf"><b>Chec
 <tr><td>Simulation method</td><td><span class="inv">DEV-1</span>–<span class="inv">14</span></td><td><code>inference-sim</code>, engine modules, router fork, applications</td><td><a href="#s8-10">§8.10</a></td></tr>
 <tr><td>Coefficient values</td><td><span class="inv">VAL-1</span>–<span class="inv">16</span></td><td><code>substrate/</code></td><td><a href="#s9-4">§9.4</a>, <a href="#s9-5">§9.5</a></td></tr>
 <tr><td>Data</td><td><span class="inv">D1</span>–<span class="inv">11</span></td><td><code>substrate/</code>, <code>accuracy-dashboard</code></td><td><a href="#s10-4">§10.4</a></td></tr>
-<tr><td>Calibration and decisions</td><td><span class="inv">DEC-1</span>–<span class="inv">5</span></td><td><code>substrate/</code>, <code>accuracy-dashboard</code></td><td><a href="#s15-7">§15.7</a></td></tr>
+<tr><td>Calibration and decisions</td><td><span class="inv">DEC-1</span>–<span class="inv">6</span></td><td><code>substrate/</code>, <code>accuracy-dashboard</code></td><td><a href="#s15-7">§15.7</a></td></tr>
 <tr><td>Coverage</td><td><span class="inv">COV-1</span>–<span class="inv">13</span></td><td><code>accuracy-dashboard</code></td><td><a href="#s11-9">§11.9</a></td></tr>
 <tr><td>Versions</td><td><span class="inv">LIF-1</span>–<span class="inv">3</span>, <span class="inv">LIF-5</span>–<span class="inv">7</span></td><td>all</td><td><a href="#s14-2">§14.2</a></td></tr>
 <tr><td>Trigger outcomes</td><td><span class="inv">T-M1</span>–5, <span class="inv">T-D1</span>–5, <span class="inv">T-A1</span>–4, <span class="inv">T-E1</span>–6, <span class="inv">T-R1</span>–5, <span class="inv">T-N1</span>–3, <span class="inv">T-B1</span>–3, <span class="inv">T-C1</span>, <span class="inv">T-F1</span>, <span class="inv">T-K1</span>, <span class="inv">T-G1</span>–2, <span class="inv">T-S1</span>, <span class="inv">T-L1</span></td><td>one trigger each</td><td><a href="#s12">§12</a></td></tr>
@@ -2101,6 +2208,7 @@ artifact it replaces and of the simulator alone.</span><span class="enf"><b>Chec
 <tr><td><b>Calibration stage</b></td><td>The part of the substrate that maps a simulated point to a predictive distribution of what would be measured (§15.2).</td></tr>
 <tr><td><b>Candidate job</b></td><td>The half of a scoring run that runs the candidate&rsquo;s code, with no partition secret and no network, and writes one prediction per unit (§10.2).</td></tr>
 <tr><td><b>Catalog</b></td><td>The published facts about chips, devices, networks, workloads and models, with each model&rsquo;s graph, in <code>substrate/catalog/</code> (§3).</td></tr>
+<tr><td><b>Certified pair</b></td><td>A pair of points, on one front, whose margin exceeds the front&rsquo;s bound, the (1 &minus; &alpha;) quantile of the separating errors of eligible training pairs. A pair with an estimated point is never certified (§15.7, <span class="inv">DEC-6</span>).</td></tr>
 <tr><td><b>Code identity</b></td><td>The hash of the normalised bodies of the functions in the call closure of an engine&rsquo;s code path, generated at any commit. It keys an engine-path cost (§9.2).</td></tr>
 <tr><td><b>Coefficient registry</b></td><td>The substrate&rsquo;s fitted and assumed coefficients, each with its provenance, in <code>substrate/registry/</code> and read with <code>--registry</code> (§3.3, §9). Distinct from the invariant registry and the metric registry (§1).</td></tr>
 <tr><td><b>Commit distance</b></td><td>How far a run&rsquo;s engine commit is from the modelled one, counted from their merge base: commits apart, and releases apart where the two commits are in different releases (§11.3). A run on the modelled commit has distance zero.</td></tr>
@@ -2115,6 +2223,7 @@ artifact it replaces and of the simulator alone.</span><span class="enf"><b>Chec
 <tr><td><b>Cut-point</b></td><td>A bound on the role draw that sends a range of values to one role (§10.2).</td></tr>
 <tr><td><b>DCO</b></td><td>Developer Certificate of Origin: a <code>Signed-off-by</code> line by which the person who takes responsibility for a commit certifies it. Required by <span class="inv">X20</span> and kept by the reviewer; no program checks it.</td></tr>
 <tr><td><b>Decision case</b></td><td>The points an operator chooses among: one model, workload and chip, with several configurations at several concurrencies (§15.1).</td></tr>
+<tr><td><b>Decision grade</b></td><td>One of three grades of a stage&rsquo;s decisions on held-out units: front F1, front distance and configuration order. Each is computed for each decision case and published only as an aggregate (§15.6).</td></tr>
 <tr><td><b>Decision stage</b></td><td>The part of the substrate that gives the probability that one candidate point dominates another, and the predicted front (§15.3).</td></tr>
 <tr><td><b>Deployment</b></td><td>A serving configuration, as a scenario&rsquo;s deployment document states it (<span class="inv">SUB-19</span>). For InferenceX, one role key covers one deployment under one benchmark type (§10.2).</td></tr>
 <tr><td><b>DEVS</b></td><td>The Discrete Event System Specification, Bernard Zeigler&rsquo;s formalism for discrete-event models, whose terms §8 uses.</td></tr>
@@ -2123,14 +2232,17 @@ artifact it replaces and of the simulator alone.</span><span class="enf"><b>Chec
 <tr><td><b>Engine module</b></td><td>A directory under <code>engines/</code> that ports one upstream engine at one commit: its scheduler, KV-cache management, defaults and lowering, with its oracle and its Upstream record (<a href="#s5-2">§5.2</a>, <span class="inv">LIF-5</span>).</td></tr>
 <tr><td><b>Engine upgrade</b></td><td>Porting the diff of the code an engine module already models (scheduler, KV-cache manager, connectors, defaults, lowering) from one upstream commit to another. It changes behaviour for every model (§12.4).</td></tr>
 <tr><td><b>Environment</b></td><td>The interface through which an engine asks the substrate for model graphs, chip facts, memory sizes and prices (§6.3).</td></tr>
-<tr><td><b>Estimated point</b></td><td>A point the simulator did not simulate, predicted by the calibration stage from measurements alone, and labelled so (<span class="inv">DEC-3</span>).</td></tr>
+<tr><td><b>Estimated point</b></td><td>A point the simulator did not answer on a front, placed by the decision stage&rsquo;s fallback model, and labelled so (§15.2, §15.3, <span class="inv">DEC-3</span>).</td></tr>
 <tr><td><b>Estimation rule</b></td><td>An engine module&rsquo;s rule for a field the run did not record or the engine does not model: leave it unset, stand in with a stated setting, or none (§11.2).</td></tr>
 <tr><td><b>Exactly pinned, experimental</b></td><td>A run is exactly pinned when its build and data are committed and unmodified, as §3.3 states. Any other run is experimental. Only exactly pinned results are published.</td></tr>
 <tr><td><b>Experimental frame</b></td><td>The recorded description of what a run measures: its input generator, initial state, phases (warm-up, measured window, drain), stop rule, acceptance conditions and metric definitions (§8.6).</td></tr>
 <tr><td><b>Extrapolated, unidentified</b></td><td>Flags on a lookup or coefficient. Extrapolated: used outside the range of inputs its fit covered. Unidentified: its fit data do not determine its value. Both lower its rank for <span class="inv">VAL-3</span> (§9.3, <span class="inv">VAL-10</span>).</td></tr>
+<tr><td><b>Fallback model</b></td><td>The decision stage&rsquo;s second model for each front. It has the inputs of the simulator model with the simulator&rsquo;s differences masked, is fitted on every pair, and places any pair with a point the simulator did not answer (§15.3).</td></tr>
 <tr><td><b>Field list</b></td><td>The generated list (<code>fields.json</code>) of every configuration field and environment variable an upstream commit reads, each with a BLIS status (<span class="inv">VLM-3</span>).</td></tr>
 <tr><td><b>FLOPs</b></td><td>Floating-point operations.</td></tr>
-<tr><td><b>Front</b></td><td>The points of a decision case that no point dominates on a set of objectives, with the tolerance of <span class="inv">DEC-5</span> (§15.1).</td></tr>
+<tr><td><b>Front</b></td><td>The points of a decision case that no point dominates on a set of objectives, with the tolerance of <span class="inv">DEC-5</span>. A case has four fronts: throughput and interactivity, throughput and time to first token, interactivity and time to first token, and all three (§15.1).</td></tr>
+<tr><td><b>Front distance</b></td><td>A decision grade: the smallest amount that, added to the oriented log objectives of every predicted front point, makes every measured front point weakly dominated by a predicted front point, at measured values (§15.6).</td></tr>
+<tr><td><b>Front F1</b></td><td>A decision grade: the F1 of the predicted front against the measured front, beside the F1 of calling every point a front point (§15.6).</td></tr>
 <tr><td><b>Funnel</b></td><td>The count of units at each stage from a source to scored, reported for each scored source (§11.6).</td></tr>
 <tr><td><b>Gate job, select job, error job</b></td><td>Three of the secret-holding jobs. The gate job and the select job score candidates on held and select units respectively; the error job measures each method&rsquo;s error on validate units. The select and error jobs run in <code>inference-sim</code> for operator-level work and in <code>accuracy-dashboard</code> for whole-run work; the gate job runs in <code>accuracy-dashboard</code> (§13.5).</td></tr>
 <tr><td><b>GEMM</b></td><td>General matrix multiply.</td></tr>
@@ -2220,12 +2332,14 @@ artifact it replaces and of the simulator alone.</span><span class="enf"><b>Chec
 <tr><td><b>Simulated runtime</b></td><td>The router fork&rsquo;s runtime when BLIS hosts it: clock, timers, randomness and goroutines driven by simulated time (<span class="inv">RTR-7</span>, <span class="inv">X4</span>).</td></tr>
 <tr><td><b>Simulation model</b></td><td>BLIS&rsquo;s description of the serving system, as distinct from a language model and from the cost model (§8.9).</td></tr>
 <tr><td><b>Slice</b></td><td>The points that share an attribute value, such as one chip. Below <code>min_points</code> no aggregate is shown (<span class="inv">COV-13</span>).</td></tr>
+<tr><td><b>Source adapter</b></td><td>The code under <code>substrate/ledger/</code> that reads one data source and writes its unit list into <code>substrate/catalog/ledger/</code> (<span class="inv">X2</span>, §10.1).</td></tr>
 <tr><td><b>stack.json</b></td><td>The record, published with each <code>inference-sim</code> release, of its own commit, the router fork&rsquo;s commit, the upstream commit each engine module models, its Go toolchain version and its llm-d guides commit (<span class="inv">SIM-3</span>).</td></tr>
 <tr><td><b>Staging buffer</b></td><td>A region of host memory through which a move passes between a storage device and the GPU (§6.1).</td></tr>
 <tr><td><b>Substrate</b></td><td>The engine-independent foundation: the <code>substrate/</code> directory of <code>inference-sim</code> (§3).</td></tr>
 <tr><td><b>Surface list</b></td><td>The generated list of every feature an upstream commit offers, each with a BLIS status.</td></tr>
 <tr><td><b>Token record</b></td><td>The per-request counts an engine emits: prompt tokens, tokens served from local and external caches, tokens computed and tokens emitted (<span class="inv">SIM-12</span>).</td></tr>
 <tr><td><b>TP, DP, EP</b></td><td>Tensor, data and expert parallelism.</td></tr>
+<tr><td><b>Training-only source</b></td><td>A source whose units take only the fit, select and validate roles: vLLM&rsquo;s CI performance runs, SGLang&rsquo;s nightly metrics, SGLang&rsquo;s CI traces, and any source added later (§10.1, <span class="inv">D9</span>).</td></tr>
 <tr><td><b>Transcription</b></td><td>Upstream code that the oracle cannot run, such as a loop that blocks on network queues, rewritten for the oracle and listed in the manifest under its own kind (<span class="inv">FID-8</span>).</td></tr>
 <tr><td><b>Trigger</b></td><td>An outside event that starts BLIS work, such as a new upstream release or a new model (§12).</td></tr>
 <tr><td><b>TRT-LLM</b></td><td>NVIDIA&rsquo;s TensorRT-LLM serving engine. A new engine of this kind meets the same bar as vLLM and SGLang, with its C++ code checked through bindings (§7).</td></tr>
@@ -2358,7 +2472,13 @@ artifact it replaces and of the simulator alone.</span><span class="enf"><b>Chec
 <tr><td><code>LIF-6</code></td><td>changed</td><td><span class="inv">LIF-6</span></td><td>A scenario states no upstream version; the build fixes them and every Result records them; a version field is refused as unknown; the store clauses leave.</td></tr>
 <tr><td><code>LIF-7</code></td><td>changed</td><td><span class="inv">LIF-7</span></td><td>Directories replace repositories; the release-bot refusal is maintainer practice; the dead-code check stays.</td></tr>
 </tbody></table></div>
-<p>Rules with no v1.0.0 identifier: <span class="inv">COV-13</span>, <span class="inv">D9</span>, <span class="inv">D10</span>, <span class="inv">D11</span>, <span class="inv">DEV-14</span>, <span class="inv">FID-14</span>, <span class="inv">T-D5</span>, <span class="inv">T-M4</span>, <span class="inv">T-M5</span>, <span class="inv">T-N3</span>, and the calibration and decision rules <span class="inv">DEC-1</span> to <span class="inv">DEC-5</span> (§15.7), and the step-composition rules <span class="inv">VAL-12</span> to <span class="inv">VAL-16</span> (§9.5).</p>
+<p>Rules with no v1.0.0 identifier: <span class="inv">COV-13</span>, <span class="inv">D9</span>, <span class="inv">D10</span>, <span class="inv">D11</span>, <span class="inv">DEV-14</span>, <span class="inv">FID-14</span>, <span class="inv">T-D5</span>, <span class="inv">T-M4</span>, <span class="inv">T-M5</span>, <span class="inv">T-N3</span>, and the calibration and decision rules <span class="inv">DEC-1</span> to <span class="inv">DEC-6</span> (§15.8), and the step-composition rules <span class="inv">VAL-12</span> to <span class="inv">VAL-16</span> (§9.5).</p>
+
+<h3 id="appC-v420">Changes from v4.2.0</h3>
+<ul>
+<li><b>X2 has a second exception.</b> A source adapter, the code under <code>substrate/ledger/</code> that writes the unit lists kept in <code>substrate/catalog/ledger/</code>, may name the data source it reads (<span class="inv">X2</span>, <a href="#s4">§4</a>).</li>
+<li><b>Published engine runs are sources, and any later source is training-only.</b> vLLM&rsquo;s CI performance runs, SGLang&rsquo;s nightly metrics and SGLang&rsquo;s CI traces join the ledger as sources whose units take only the fit, select and validate roles, and so does every source added after them (<a href="#s10-1">§10.1</a>, <span class="inv">D9</span>).</li>
+</ul>
 <footer>
 <p>BLIS Target Design · standing design. Claims about upstream code are cited at pinned commits; claims marked <span class="inferred">inferred</span> await confirmation by recorded traces.</p>
 </footer>

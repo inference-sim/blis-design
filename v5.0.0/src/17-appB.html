@@ -11,6 +11,7 @@
 <tr><td><b>Calibration stage</b></td><td>The part of the substrate that maps a simulated point to a predictive distribution of what would be measured (§15.2).</td></tr>
 <tr><td><b>Candidate job</b></td><td>The half of a scoring run that runs the candidate&rsquo;s code, with no partition secret and no network, and writes one prediction per unit (§10.2).</td></tr>
 <tr><td><b>Catalog</b></td><td>The published facts about chips, devices, networks, workloads and models, with each model&rsquo;s graph, in <code>substrate/catalog/</code> (§3).</td></tr>
+<tr><td><b>Certified pair</b></td><td>A pair of points, on one front, whose margin exceeds the front&rsquo;s bound, the (1 &minus; &alpha;) quantile of the separating errors of eligible training pairs. A pair with an estimated point is never certified (§15.7, <span class="inv">DEC-6</span>).</td></tr>
 <tr><td><b>Code identity</b></td><td>The hash of the normalised bodies of the functions in the call closure of an engine&rsquo;s code path, generated at any commit. It keys an engine-path cost (§9.2).</td></tr>
 <tr><td><b>Coefficient registry</b></td><td>The substrate&rsquo;s fitted and assumed coefficients, each with its provenance, in <code>substrate/registry/</code> and read with <code>--registry</code> (§3.3, §9). Distinct from the invariant registry and the metric registry (§1).</td></tr>
 <tr><td><b>Commit distance</b></td><td>How far a run&rsquo;s engine commit is from the modelled one, counted from their merge base: commits apart, and releases apart where the two commits are in different releases (§11.3). A run on the modelled commit has distance zero.</td></tr>
@@ -25,6 +26,7 @@
 <tr><td><b>Cut-point</b></td><td>A bound on the role draw that sends a range of values to one role (§10.2).</td></tr>
 <tr><td><b>DCO</b></td><td>Developer Certificate of Origin: a <code>Signed-off-by</code> line by which the person who takes responsibility for a commit certifies it. Required by <span class="inv">X20</span> and kept by the reviewer; no program checks it.</td></tr>
 <tr><td><b>Decision case</b></td><td>The points an operator chooses among: one model, workload and chip, with several configurations at several concurrencies (§15.1).</td></tr>
+<tr><td><b>Decision grade</b></td><td>One of three grades of a stage&rsquo;s decisions on held-out units: front F1, front distance and configuration order. Each is computed for each decision case and published only as an aggregate (§15.6).</td></tr>
 <tr><td><b>Decision stage</b></td><td>The part of the substrate that gives the probability that one candidate point dominates another, and the predicted front (§15.3).</td></tr>
 <tr><td><b>Deployment</b></td><td>A serving configuration, as a scenario&rsquo;s deployment document states it (<span class="inv">SUB-19</span>). For InferenceX, one role key covers one deployment under one benchmark type (§10.2).</td></tr>
 <tr><td><b>DEVS</b></td><td>The Discrete Event System Specification, Bernard Zeigler&rsquo;s formalism for discrete-event models, whose terms §8 uses.</td></tr>
@@ -33,14 +35,17 @@
 <tr><td><b>Engine module</b></td><td>A directory under <code>engines/</code> that ports one upstream engine at one commit: its scheduler, KV-cache management, defaults and lowering, with its oracle and its Upstream record (<a href="#s5-2">§5.2</a>, <span class="inv">LIF-5</span>).</td></tr>
 <tr><td><b>Engine upgrade</b></td><td>Porting the diff of the code an engine module already models (scheduler, KV-cache manager, connectors, defaults, lowering) from one upstream commit to another. It changes behaviour for every model (§12.4).</td></tr>
 <tr><td><b>Environment</b></td><td>The interface through which an engine asks the substrate for model graphs, chip facts, memory sizes and prices (§6.3).</td></tr>
-<tr><td><b>Estimated point</b></td><td>A point the simulator did not simulate, predicted by the calibration stage from measurements alone, and labelled so (<span class="inv">DEC-3</span>).</td></tr>
+<tr><td><b>Estimated point</b></td><td>A point the simulator did not answer on a front, placed by the decision stage&rsquo;s fallback model, and labelled so (§15.2, §15.3, <span class="inv">DEC-3</span>).</td></tr>
 <tr><td><b>Estimation rule</b></td><td>An engine module&rsquo;s rule for a field the run did not record or the engine does not model: leave it unset, stand in with a stated setting, or none (§11.2).</td></tr>
 <tr><td><b>Exactly pinned, experimental</b></td><td>A run is exactly pinned when its build and data are committed and unmodified, as §3.3 states. Any other run is experimental. Only exactly pinned results are published.</td></tr>
 <tr><td><b>Experimental frame</b></td><td>The recorded description of what a run measures: its input generator, initial state, phases (warm-up, measured window, drain), stop rule, acceptance conditions and metric definitions (§8.6).</td></tr>
 <tr><td><b>Extrapolated, unidentified</b></td><td>Flags on a lookup or coefficient. Extrapolated: used outside the range of inputs its fit covered. Unidentified: its fit data do not determine its value. Both lower its rank for <span class="inv">VAL-3</span> (§9.3, <span class="inv">VAL-10</span>).</td></tr>
+<tr><td><b>Fallback model</b></td><td>The decision stage&rsquo;s second model for each front. It has the inputs of the simulator model with the simulator&rsquo;s differences masked, is fitted on every pair, and places any pair with a point the simulator did not answer (§15.3).</td></tr>
 <tr><td><b>Field list</b></td><td>The generated list (<code>fields.json</code>) of every configuration field and environment variable an upstream commit reads, each with a BLIS status (<span class="inv">VLM-3</span>).</td></tr>
 <tr><td><b>FLOPs</b></td><td>Floating-point operations.</td></tr>
-<tr><td><b>Front</b></td><td>The points of a decision case that no point dominates on a set of objectives, with the tolerance of <span class="inv">DEC-5</span> (§15.1).</td></tr>
+<tr><td><b>Front</b></td><td>The points of a decision case that no point dominates on a set of objectives, with the tolerance of <span class="inv">DEC-5</span>. A case has four fronts: throughput and interactivity, throughput and time to first token, interactivity and time to first token, and all three (§15.1).</td></tr>
+<tr><td><b>Front distance</b></td><td>A decision grade: the smallest amount that, added to the oriented log objectives of every predicted front point, makes every measured front point weakly dominated by a predicted front point, at measured values (§15.6).</td></tr>
+<tr><td><b>Front F1</b></td><td>A decision grade: the F1 of the predicted front against the measured front, beside the F1 of calling every point a front point (§15.6).</td></tr>
 <tr><td><b>Funnel</b></td><td>The count of units at each stage from a source to scored, reported for each scored source (§11.6).</td></tr>
 <tr><td><b>Gate job, select job, error job</b></td><td>Three of the secret-holding jobs. The gate job and the select job score candidates on held and select units respectively; the error job measures each method&rsquo;s error on validate units. The select and error jobs run in <code>inference-sim</code> for operator-level work and in <code>accuracy-dashboard</code> for whole-run work; the gate job runs in <code>accuracy-dashboard</code> (§13.5).</td></tr>
 <tr><td><b>GEMM</b></td><td>General matrix multiply.</td></tr>
@@ -130,12 +135,14 @@
 <tr><td><b>Simulated runtime</b></td><td>The router fork&rsquo;s runtime when BLIS hosts it: clock, timers, randomness and goroutines driven by simulated time (<span class="inv">RTR-7</span>, <span class="inv">X4</span>).</td></tr>
 <tr><td><b>Simulation model</b></td><td>BLIS&rsquo;s description of the serving system, as distinct from a language model and from the cost model (§8.9).</td></tr>
 <tr><td><b>Slice</b></td><td>The points that share an attribute value, such as one chip. Below <code>min_points</code> no aggregate is shown (<span class="inv">COV-13</span>).</td></tr>
+<tr><td><b>Source adapter</b></td><td>The code under <code>substrate/ledger/</code> that reads one data source and writes its unit list into <code>substrate/catalog/ledger/</code> (<span class="inv">X2</span>, §10.1).</td></tr>
 <tr><td><b>stack.json</b></td><td>The record, published with each <code>inference-sim</code> release, of its own commit, the router fork&rsquo;s commit, the upstream commit each engine module models, its Go toolchain version and its llm-d guides commit (<span class="inv">SIM-3</span>).</td></tr>
 <tr><td><b>Staging buffer</b></td><td>A region of host memory through which a move passes between a storage device and the GPU (§6.1).</td></tr>
 <tr><td><b>Substrate</b></td><td>The engine-independent foundation: the <code>substrate/</code> directory of <code>inference-sim</code> (§3).</td></tr>
 <tr><td><b>Surface list</b></td><td>The generated list of every feature an upstream commit offers, each with a BLIS status.</td></tr>
 <tr><td><b>Token record</b></td><td>The per-request counts an engine emits: prompt tokens, tokens served from local and external caches, tokens computed and tokens emitted (<span class="inv">SIM-12</span>).</td></tr>
 <tr><td><b>TP, DP, EP</b></td><td>Tensor, data and expert parallelism.</td></tr>
+<tr><td><b>Training-only source</b></td><td>A source whose units take only the fit, select and validate roles: vLLM&rsquo;s CI performance runs, SGLang&rsquo;s nightly metrics, SGLang&rsquo;s CI traces, and any source added later (§10.1, <span class="inv">D9</span>).</td></tr>
 <tr><td><b>Transcription</b></td><td>Upstream code that the oracle cannot run, such as a loop that blocks on network queues, rewritten for the oracle and listed in the manifest under its own kind (<span class="inv">FID-8</span>).</td></tr>
 <tr><td><b>Trigger</b></td><td>An outside event that starts BLIS work, such as a new upstream release or a new model (§12).</td></tr>
 <tr><td><b>TRT-LLM</b></td><td>NVIDIA&rsquo;s TensorRT-LLM serving engine. A new engine of this kind meets the same bar as vLLM and SGLang, with its C++ code checked through bindings (§7).</td></tr>
