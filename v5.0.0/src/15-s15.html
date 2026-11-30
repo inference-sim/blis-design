@@ -10,7 +10,7 @@ changes how a step is simulated.</p>
 
 <h3 id="s15-1">15.1 Which errors change a decision</h3>
 <p>A <b>decision case</b> is the set of points an operator chooses among: one model, workload and chip, with several
-configurations, each at several concurrencies. A point has three objectives: throughput per dollar, interactivity
+configurations, each at several concurrencies. A point has three objectives: throughput per GPU (within a case the chip is fixed, so this orders points as throughput per dollar does), interactivity
 (1000 over the P90 inter-token latency in milliseconds) and the P90 time to first token. A point <b>dominates</b>
 another on a set of objectives when it is better on each of them by more than a factor 1&nbsp;+&nbsp;&epsilon;, where
 &epsilon; is the tolerance recorded in the stage&rsquo;s artifact (<span class="inv">DEC-5</span>). The <b>front</b> of a case is the set of its points that

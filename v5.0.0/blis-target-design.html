@@ -1290,8 +1290,11 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <li><b>NVIDIA AISimulate</b>: operator sweeps per chip, under vLLM, SGLang and TRT-LLM.</li>
 <li><b>NVIDIA’s forward-pass dataset</b> on Hugging Face (<code>nvidia/aisimulate-fpm-dataset</code>, Apache-2.0): whole forward-pass timings per model, chip and layout.</li>
 <li><b>Red Hat’s configiq dataset</b> on Hugging Face (<code>redhat-performance/configiq-performance-upstream-data</code>, CC-BY-4.0): aggregate end-to-end measurements of upstream vLLM releases, one row per model, accelerator, release, layout, workload and concurrency, with no per-request data, run identifiers, timestamps or engine command lines.</li>
+<li><b>vLLM’s CI performance runs</b> (<code>vllm-ci-perf</code>): the rows of vLLM’s public performance API, one benchmark configuration at one vLLM commit, with the serving arguments of the published benchmark recipe it matches. A row whose container image does not name a full commit, or that matches no recipe or more than one, is left out.</li>
+<li><b>SGLang’s nightly benchmark metrics</b> (<code>sglang-nightly</code>): the consolidated metrics that each run of SGLang’s nightly workflow publishes, one test case (a model, a GPU configuration, a partition and the resolved server arguments) with its benchmark rows.</li>
+<li><b>SGLang’s CI profiler traces</b> (<code>sglang-traces</code>): the published kernel timelines of SGLang’s CI runs, one file per phase, batch size and input length. The ledger reads only the listing of the traces and the content hash of each file; no trace content is committed.</li>
 </ul>
-<p>Any other source, such as an engine project’s published performance runs or the team’s own private runs, joins by the procedure of <a href="#s12-2">§12.2</a>.</p>
+<p>The last three are <b>training-only</b> sources: their units take only the fit, select and validate roles (<a href="#s10-2">§10.2</a>). Any other source, such as the team’s own private runs, joins by the procedure of <a href="#s12-2">§12.2</a>, and is training-only too.</p>
 
 <h3 id="s10-2">10.2 Units, identities and roles</h3>
 <p>A <b>unit</b> is the smallest piece of data the ledger assigns a role to:</p>
@@ -1300,7 +1303,10 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <li>one point of a CollectiveX or OperatorX run, such as one token count;</li>
 <li>one point of an AISimulate sweep, such as one matrix shape;</li>
 <li>a forward-pass cell;</li>
-<li>one configiq row’s configuration at one concurrency, with each measurement of it.</li>
+<li>one configiq row’s configuration at one concurrency, with each measurement of it;</li>
+<li>one vLLM CI performance configuration at one vLLM commit;</li>
+<li>one SGLang nightly test case in one nightly run;</li>
+<li>one SGLang CI trace file.</li>
 </ul>
 <p>A <b>point</b> is a unit as the dashboard scores it, and has its unit’s identifier. The identifier, <code>unit_id</code>, is the SHA-256 of a canonical JSON object (UTF-8, sorted keys, no spaces) holding only the source’s own identifying fields, so a BLIS change never changes a unit’s identity.</p>
 
@@ -1313,6 +1319,9 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <tr><td>AISimulate</td><td>source, file path, git blob hash, sweep point</td></tr>
 <tr><td>Forward-pass dataset</td><td>source, dataset revision, model, chip, layout, regime</td></tr>
 <tr><td>configiq</td><td>source, plus every column of the row that is not a measured value, in the dataset’s own names (model, accelerator, backend, release, tensor parallelism, input and output lengths, concurrency, prefix settings, speculative decoding, memory and sequence limits, quantisation and the pairing id). All keys are present; a value the row lacks is JSON <code>null</code>, a number with no fraction is an integer, and a string is kept as written. The dataset records no run id or date, so rows with the same identifying fields and different measured values are one unit holding several measurements. A row with no successful request is not one.</td></tr>
+<tr><td>vLLM CI performance runs</td><td>source, commit, model, hardware, benchmark name and a configuration hash. The commit is read from the container image tag. The configuration hash is the SHA-256 of the canonical JSON of the row’s tensor-parallel size, concurrency, input and output lengths, precision and image repository, and the matched recipe’s serving arguments. The role key is the same fields.</td></tr>
+<tr><td>SGLang nightly metrics</td><td>source, nightly run id, commit, test name, model, hardware, partition and the SHA-256 of the resolved server arguments. The role key keeps the commit, test name, model and hardware, so a test case shares one role across its partitions and re-runs at a commit.</td></tr>
+<tr><td>SGLang CI traces</td><td>source and the trace file’s path, which names the run, the server configuration, the time and the file. The role key is the file.</td></tr>
 </tbody></table></div>
 
 <p>Each unit has exactly one <b>role</b>:</p>
@@ -1417,6 +1426,9 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <tr><td>AISimulate</td><td>operator coefficients per kernel implementation, including the files collected under SGLang, for kernels SGLang runs</td><td>sweep files kept apart for choosing methods and measuring method error; cross-lane comparisons for <code>transferred</code> values</td><td>none</td></tr>
 <tr><td>Forward-pass dataset</td><td>calibrated composite terms, such as how much compute and communication overlap within a step</td><td>cells kept apart for choosing forms and for measuring method error</td><td>none</td></tr>
 <tr><td>configiq</td><td>none</td><td>none</td><td>anchor only: every unit is scored on the dashboard. It is never training data and never judges a change. It records no requests, so its points are compared on aggregate statistics only (percentiles and means), with the intervals of <a href="#s11-8">§11.8</a>.</td></tr>
+<tr><td>vLLM CI performance runs</td><td>end-to-end terms per vLLM commit, between and across releases; training pairs of the decision stage (<a href="#s15">§15</a>)</td><td>a separate share of role keys</td><td>none (training-only)</td></tr>
+<tr><td>SGLang nightly metrics</td><td>SGLang end-to-end terms per commit; training pairs of the decision stage</td><td>a separate share of role keys</td><td>none (training-only)</td></tr>
+<tr><td>SGLang CI traces</td><td>device and host time of SGLang steps by kernel class, and host time outside the forward pass</td><td>trace files kept apart for choosing forms and measuring method error</td><td>none (training-only)</td></tr>
 <tr><td>A source added later</td><td>as the source allows</td><td>as the source allows</td><td>none (<span class="inv">D9</span>)</td></tr>
 </tbody></table></div>
 
@@ -1938,7 +1950,7 @@ changes how a step is simulated.</p>
 
 <h3 id="s15-1">15.1 Which errors change a decision</h3>
 <p>A <b>decision case</b> is the set of points an operator chooses among: one model, workload and chip, with several
-configurations, each at several concurrencies. A point has three objectives: throughput per dollar, interactivity
+configurations, each at several concurrencies. A point has three objectives: throughput per GPU (within a case the chip is fixed, so this orders points as throughput per dollar does), interactivity
 (1000 over the P90 inter-token latency in milliseconds) and the P90 time to first token. A point <b>dominates</b>
 another on a set of objectives when it is better on each of them by more than a factor 1&nbsp;+&nbsp;&epsilon;, where
 &epsilon; is the tolerance recorded in the stage&rsquo;s artifact (<span class="inv">DEC-5</span>). The <b>front</b> of a case is the set of its points that
