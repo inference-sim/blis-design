@@ -13,7 +13,7 @@
 <tr><td><b>Catalog</b></td><td>The published facts about chips, devices, networks, workloads and models, with each model&rsquo;s graph, in <code>substrate/catalog/</code> (§3).</td></tr>
 <tr><td><b>Certified pair</b></td><td>A pair of points, on one front, whose margin exceeds the front&rsquo;s bound, the (1 &minus; &alpha;) quantile of the separating errors of eligible training pairs. A pair with an estimated point is never certified (§15.7, <span class="inv">DEC-6</span>).</td></tr>
 <tr><td><b>Code identity</b></td><td>The hash of the normalised bodies of the functions in the call closure of an engine&rsquo;s code path, generated at any commit. It keys an engine-path cost (§9.2).</td></tr>
-<tr><td><b>Coefficient registry</b></td><td>The substrate&rsquo;s fitted and assumed coefficients, each with its provenance, in <code>substrate/registry/</code> and read with <code>--registry</code> (§3.3, §9). Distinct from the invariant registry and the metric registry (§1).</td></tr>
+<tr><td><b>Coefficient registry</b></td><td>The substrate&rsquo;s fitted and assumed coefficients, each with its provenance, in <code>substrate/registry/</code>, or a directory the frame document names (§3.3, §9). Distinct from the invariant registry and the metric registry (§1).</td></tr>
 <tr><td><b>Commit distance</b></td><td>How far a run&rsquo;s engine commit is from the modelled one, counted from their merge base: commits apart, and releases apart where the two commits are in different releases (§11.3). A run on the modelled commit has distance zero.</td></tr>
 <tr><td><b>Common random numbers</b></td><td>Using the same random streams in two runs that are being compared, so their difference reflects the configuration, not chance (§8.4).</td></tr>
 <tr><td><b>Component</b></td><td>A part of the BLIS code with one owner: a directory of <code>inference-sim</code>, or a separate repository. Table 1 (<a href="#s2-2">§2.2</a>) lists them and says what each may import. Not to be confused with a model component.</td></tr>
@@ -95,7 +95,7 @@
 <tr><td><b>Offered load</b></td><td>Requests arriving per second, set by the workload rather than by the system&rsquo;s response.</td></tr>
 <tr><td><b>Onboarding a model</b></td><td>One to three pieces of work, after any engine upgrade the model needs: a catalog entry, always; model support, when needed; and coefficients, only for a new primitive family (§12.1).</td></tr>
 <tr><td><b>Oracle</b></td><td>The harness that runs the upstream&rsquo;s own code with its environment replaced, and records its decisions.</td></tr>
-<tr><td><b>Overlay</b></td><td>A directory given with <code>--catalog-overlay</code> or <code>--registry-overlay</code>. Each entry replaces the entry with the same identity in the data in use, or is added if none exists (§3.3).</td></tr>
+<tr><td><b>Overlay</b></td><td>A catalog or coefficient registry directory that the frame document lists as an overlay. Each entry replaces the entry with the same identity in the data in use, or is added if none exists (§3.3).</td></tr>
 <tr><td><b>P/D</b></td><td>Prefill/decode disaggregation: one pool of engines processes prompts (prefill), another generates tokens (decode), and the KV cache moves between them.</td></tr>
 <tr><td><b>Parallel DEVS</b></td><td>The form of DEVS in which all outputs at an instant are collected before any model component changes state (§8.2).</td></tr>
 <tr><td><b>Partition secret</b></td><td>The 256-bit secret that, with a role key, decides a unit&rsquo;s role. Only the secret-holding jobs read it (§10.2).</td></tr>
@@ -126,7 +126,7 @@
 <tr><td><b>Roofline</b></td><td>An estimate of a primitive&rsquo;s time as the larger of its compute time at peak FLOPs and its memory time at peak bandwidth.</td></tr>
 <tr><td><b>Router fork</b></td><td>llm-d&rsquo;s router code in a repository of its own. It owns the hosting contract and depends on no BLIS module (§2.1, §5.3).</td></tr>
 <tr><td><b>Router table</b></td><td>The substrate&rsquo;s map from a router a run used to the nearest policy llm-d&rsquo;s router offers (§11.4).</td></tr>
-<tr><td><b>Scenario</b></td><td>The YAML file a user gives BLIS: the engine and router configuration, the cluster, the workload and the seed.</td></tr>
+<tr><td><b>Scenario</b></td><td>The document that states what serves: the deployment, its engines and router in their upstreams&rsquo; own configuration, and the cluster&rsquo;s control loops. What arrives is the workload document&rsquo;s; how the run is measured, including the seed, is the frame document&rsquo;s (<span class="inv">SIM-19</span>).</td></tr>
 <tr><td><b>Scoring harness</b></td><td>The accuracy dashboard&rsquo;s tool that turns measured benchmark runs into scenarios, runs a given simulator build, and compares. The only end-to-end scorer (§11.7).</td></tr>
 <tr><td><b>Secret-holding job</b></td><td>One of the four kinds of CI job that hold the partition secret: the release, select, error and gate jobs. They run only code from <code>main</code>. Only these can compute <code>select</code>, <code>validate</code> and <code>held</code> roles (§10.2).</td></tr>
 <tr><td><b>Selected-version lint</b></td><td>A check that reads the versions Go actually chose for a build (<code>go list -m all</code>), not the versions written in <code>go.mod</code>.</td></tr>

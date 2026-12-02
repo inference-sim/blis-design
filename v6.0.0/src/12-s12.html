@@ -50,7 +50,7 @@
 <div class="row"><div class="k">Steps</div><div class="v"><ol>
 <li><b>Pre-register.</b> Commit a file before any held-out data is read. It states the hypothesis, the layer it changes, the target lanes, the sources and lanes whose <code>select</code> and <code>held</code> units will be used (the jobs choose the units), the success criteria with the non-inferiority margin of <span class="inv">VAL-6</span> for each criterion, and the predicted dashboard change.</li>
 <li>Make one change per pull request.</li>
-<li>Evaluate candidates by path. A writer script puts each candidate coefficient registry in its own directory, and the select job scores each with <code>--registry &lt;dir&gt;</code> (§13.5). A data-only candidate needs no rebuild.</li>
+<li>Evaluate candidates by path. A writer script puts each candidate coefficient registry in its own directory, and the select job scores each with a frame document that names that directory (§13.5). A data-only candidate needs no rebuild.</li>
 <li>Choose among candidates on <code>select</code> units only.</li>
 <li>Evaluate once on <code>held</code> units, in the gate job (§13.5). It counts against the partition version’s budget (<span class="inv">D7</span>).</li>
 <li>Land the change if the criteria pass. Otherwise commit the negative result as a note.</li>
