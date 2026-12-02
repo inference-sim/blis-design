@@ -111,7 +111,7 @@ type StepShape struct {
 <li><b>The engine combines pipeline stages.</b> With pipeline parallelism the engine emits one <code>StepShape</code> per stage. The cost model prices each stage alone. How stages overlap, and where bubbles occur, is the engine&rsquo;s batch-queue behaviour, so the engine combines the stage times and reports them to the simulator.</li>
 </ul>
 
-<p><b>Pools of different engine kinds.</b> A pool that prefills and a pool that decodes may be built by different engine kinds. The pairing is accepted only when the two pools&rsquo; adopted facts agree under one engine-neutral predicate: the KV page of one is a multiple of the KV page of the other, and their KV groups have the same layout. The predicate is no engine&rsquo;s rule. When it fails, the pairing is refused, naming both pools. Mixed-kind P/D is therefore supported exactly when the predicate holds and each engine declares the role it plays; otherwise it is refused.</p>
+<p><b>Pools of different engine kinds.</b> A pool that prefills and a pool that decodes may be built by different engine kinds. The pairing is possible only if the two pools&rsquo; adopted facts agree under one engine-neutral predicate: the KV page of one is a multiple of the KV page of the other, and their KV groups have the same layout. The predicate is necessary and is not sufficient. Both engines must also declare the same connector protocol and the same wire layout of the KV they move: the KV data type, the bytes per token, whether the cache is the compressed (MLA) or the multi-head (MHA) form, and the mapping of ranks. The predicate and the declared layout are no engine&rsquo;s rule. When either fails, the pairing is refused, naming both pools. No pair of the registered engine kinds declares the same protocol and layout, so a pairing of two kinds is refused by name until one does.</p>
 
 <h3 id="s6-3">6.3 How an engine is built and adopted: three phases</h3>
 <p>An engine cannot size its KV cache without the memory its weights, activations and buffers take, which is the cost model&rsquo;s arithmetic; the cost model cannot price a step without the engine&rsquo;s plan. <code>inference-sim</code> breaks the loop by giving the engine an <b>environment</b> when it builds it:</p>
@@ -149,35 +149,39 @@ type Admission struct {
     MaxInput, MaxTotal Optional[Tokens]  // the input bound and the total bound
     SpeculationReserve Optional[Tokens]  // tokens set aside for speculation
     OverBound          Truncate | Refuse // what the engine does with a request over the bound
-    Layer              Frontend | Scheduler // which layer enforces it
+    Layers             []Layer           // every layer that enforces it: frontend, tokenizer manager, scheduler
 }
 type Stream struct {
-    Interval int                  // tokens held before streaming
-    Layer    Frontend | Scheduler // where the engine applies it
-    Override string               // the engine's rule for a per-request value, such as the larger of the two or a replacement
+    Interval   int                    // tokens held before streaming
+    Layer      Frontend | Scheduler   // where the engine applies it
+    PerRequest Ignore | Larger | Replace // how a per-request value combines with Interval; a closed list, so the simulator holds no engine rule
 }
-type SeriesSet struct { Names []string; PageLabel, BlockCountLabel string; KVEventFormat string }
+type SeriesSet struct {
+    Queued, Running, KVUsage Selector // each is a (series, label selector) pair
+    PageSize, BlockCount     Selector // where the page size and block count are published
+    KVEvents                 Optional[Format] // absent for an engine that publishes none
+}
 
 // Implemented by the simulator only; no engine can call it.
 type HostPricer interface { HostCosts(plan PoolPlan) (HostCosts, error) }
 type HostCosts struct {
     PerRequest, PerToken Duration     // host time
     Lands   Frontend | SchedulerPath | Overlapped // where the time falls
-    Workers int                       // concurrent frontend workers; a saturated frontend is a queue, not a fixed delay
+    Workers struct{ Frontend, Tokenizer, Detokenizer int } // separate counts; a saturated frontend is a queue, not a fixed delay
 }</code></pre>
 <p><b>Who reads each host-side fact.</b> A fact has a typed field only where a named reader needs it. A fact that the simulator may not branch on is <b>record-only</b>, and it is kept as an engine-labelled value. A fact that only tells the simulator how an engine behaves is engine behaviour, and it lives in the engine (<span class="inv">X3</span>), not in the host facts.</p>
-<div class="tbl"><table><caption>Each host-side fact has one place where the engine states it and a named reader; the queue order, preemption, prefix caching, long-prefill mechanism, data-parallel balancing and draft method are record-only.</caption><thead><tr><th>Fact</th><th>The engine states it in</th><th>Read by</th></tr></thead><tbody>
-<tr><td>Request bound: input, total, speculation reserve, truncate or refuse, enforcing layer</td><td>host facts, <code>Admission</code></td><td>the admission stage</td></tr>
+<div class="tbl"><table><caption>Each host-side fact has one place where the engine states it and a named reader; the batch limits, queue order, preemption, prefix caching, long-prefill mechanism, data-parallel balancing and draft method are record-only.</caption><thead><tr><th>Fact</th><th>The engine states it in</th><th>Read by</th></tr></thead><tbody>
+<tr><td>Request bound: input, total, speculation reserve, truncate or refuse, enforcing layers</td><td>host facts, <code>Admission</code></td><td>the API frontend</td></tr>
 <tr><td>KV page, as a value or as absence for an engine with no pages</td><td>the plan</td><td>prompt canonicalisation; the router&rsquo;s block-size check (<span class="inv">SIM-22</span>); the <code>Result</code> record</td></tr>
-<tr><td>Batch limits</td><td>the plan</td><td>the <code>Result</code> record and the capacity the simulator reports</td></tr>
+<tr><td>Batch limits</td><td>the plan, as physical quantities that the oracle compares</td><td>the <code>Result</code> record only</td></tr>
 <tr><td>Stream interval, its layer and its per-request rule</td><td>host facts, <code>Stream</code></td><td>the response stream, as a model parameter only; the definition of measured first-token time stays in the frame document (<a href="#s8-6">§8.6</a>)</td></tr>
 <tr><td>Speculation width</td><td>the plan</td><td>the acceptance lookup; the <code>Result</code> record</td></tr>
 <tr><td>Published series and their labels</td><td>host facts, <code>Series</code></td><td>the router and the autoscaler (<span class="inv">SIM-22</span>)</td></tr>
 <tr><td>Roles</td><td>host facts, <code>Roles</code></td><td>the cluster&rsquo;s P/D placement</td></tr>
-<tr><td>Host costs: time, where it lands, worker count</td><td>priced by the simulator through <code>HostPricer</code> from the plan&rsquo;s <code>HostPlan.CodeID</code></td><td>the simulator&rsquo;s host-time events</td></tr>
+<tr><td>Host costs: time, where it lands, worker count</td><td>priced by the simulator through <code>HostPricer</code> from the plan&rsquo;s <code>HostPlan.CodeID</code></td><td>the API frontend</td></tr>
 <tr><td>Queue order, preemption, prefix caching, long-prefill mechanism, data-parallel balancing, draft method</td><td>host facts, <code>Recorded</code></td><td>the <code>Result</code> record only</td></tr>
 </tbody></table></div>
-<p>The code identity of <code>HostPlan</code> includes the tokenizer implementation. Tokenizing a request in the router is the router&rsquo;s own host cost, not the engine&rsquo;s.</p>
+<p>The <b>API frontend</b> is a model component of the host, one for each pool, parameterised by the engine&rsquo;s host facts: its admission rule, its stream interval and its host costs, including the worker counts (<a href="#s8-1">§8.1</a>). Admission is therefore a step of the frontend and not engine behaviour, and a saturated frontend is a queue in it. The code identity of <code>HostPlan</code> includes the tokenizer implementation. Tokenizing a request in the router is the router&rsquo;s own host cost, not the engine&rsquo;s.</p>
 <p>Construction then runs in two phases, and the simulator adopts the result in a third:</p>
 <ol>
 <li><b>Plan.</b> The engine resolves its configuration and lowers the model into a partial <code>PoolPlan</code>, one whose KV budget is still empty. The partial plan carries the engine&rsquo;s own profiling step shape (in vLLM, the shape its memory profiling run uses; in SGLang, the shape behind its reserve formula) and the set of graphs it will capture. The engine states the resident weights and the buffers it chooses in the partial plan. <code>env.Memory</code> sums their bytes, and sizes the activations of the profiling shape and the graph pools. The profiling shape is engine policy; the cost model only sizes it. The engine then applies its upstream&rsquo;s budget rule and fills in <code>KVBudget</code>.</li>
