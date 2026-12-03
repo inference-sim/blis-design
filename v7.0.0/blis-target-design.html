@@ -650,7 +650,7 @@ footer{font-family:var(--sans);font-size:.82rem;color:var(--muted);border-top:1p
 <p>X10 is not used (Appendix C). These rules cover pins, data, tests, documentation and process. A rule marked <b>Maintainer practice</b> is kept by people; every other rule has a named check. Maintainers with write access decide on each pull request, with the hosting service&rsquo;s own branch protection, required reviews and signed commits. No custom program polices a pull request&rsquo;s text, a review or an issue. There is no <code>CODEOWNERS</code> file.</p>
 <ul class="invlist">
 <li><span class="inv">X11</span> <span class="stmt">Pins are exact commits. The pins among the repositories are: <code>inference-sim</code>&rsquo;s pin of the router fork, by one commit as a Go pseudo-version; <code>inference-sim</code>&rsquo;s pin of the <code>accuracy-dashboard</code> scoring harness, by commit, in one harness pin file (<span class="inv">X7</span>); and the pins of <code>blis-config-search</code> and <code>accuracy-dashboard</code>, each of which pins an <code>inference-sim</code> release by its tag and commit and moves to a new release by a pull request. A pin never names a branch, a local path or <code>@latest</code>, and no repository commits a <code>go.work</code> file. The only committed <code>replace</code> directive is the one in <code>inference-sim</code>&rsquo;s <code>go.mod</code> that substitutes the router fork for upstream llm-d. It names the pseudo-version of one fork commit, and <code>go.sum</code> records its hash. It may appear only in <code>inference-sim</code>, because Go ignores replace directives in every other module. No other module requires the fork.</span><span class="enf"><b>Checked by:</b> a module lint in each Go repository: in <code>inference-sim</code>, exactly one <code>replace</code>, from <code>github.com/llm-d/llm-d-router</code> to <code>github.com/inference-sim/llm-d-router</code>, at a pseudo-version; no <code>replace</code> elsewhere; no other module requiring <code>github.com/llm-d/llm-d-router</code>; no committed <code>go.work</code>. Each pin file names a commit, or for an application a release by tag and commit.</span></li>
-<li><span class="inv">X12</span> <span class="stmt">Only derived values are committed, never third-party data, with one exception: vendor <code>config.json</code> files whose licence is on the allow-list. Each such model records the licence identifier in its <code>model.yaml</code>. A model whose licence is not on the allow-list commits only the file&rsquo;s hash and revision. The revision is a commit hash, so the file it names cannot change. Pull-request jobs check the committed hash and revision and the graph&rsquo;s <code>derived_from</code> hash, so no job needs a secret. Each derived value cites its source by URL and commit or hash. No private name appears in a file, commit, pull request or issue, and reports and documents name internal data neutrally, as internal experiments.</span><span class="enf"><b>Checked by:</b> provenance schema rules; a check that every committed <code>config.json</code> has an allow-listed licence; a scan of committed files for private names. No simulation path reads, requires or enforces a licence: the loader checks that data is well formed, and a catalog or coefficient registry a user supplies is not refused for lacking a licence record. <b>Maintainer practice</b> (<a href="#s4-kinds">§4.2</a>): reviewers keep private names out of commit messages, pull requests and issues. When a pull request adds a gated model or changes its pinned revision, a maintainer fetches the file with their own access token, re-derives the graph from it, and records the result in the pull request.</span></li>
+<li><span class="inv">X12</span> <span class="stmt">Only derived values are committed, never third-party data, with one exception: vendor <code>config.json</code> files whose licence is on the allow-list. Each such model records the licence identifier in its <code>model.yaml</code>. A vendor file larger than 1 MB may be committed gzipped: the file is the same bytes, and every digest is taken of the decompressed bytes. A model whose licence is not on the allow-list commits only the file&rsquo;s hash and revision. The revision is a commit hash, so the file it names cannot change. Pull-request jobs check the committed hash and revision and the graph&rsquo;s <code>derived_from</code> hash, so no job needs a secret. Each derived value cites its source by URL and commit or hash. No private name appears in a file, commit, pull request or issue, and reports and documents name internal data neutrally, as internal experiments.</span><span class="enf"><b>Checked by:</b> provenance schema rules; a check that every committed <code>config.json</code> has an allow-listed licence, and that a gzipped one decompresses to bytes with the recorded digest; a scan of committed files for private names. No simulation path reads, requires or enforces a licence: the loader checks that data is well formed, and a catalog or coefficient registry a user supplies is not refused for lacking a licence record. <b>Maintainer practice</b> (<a href="#s4-kinds">§4.2</a>): reviewers keep private names out of commit messages, pull requests and issues. When a pull request adds a gated model or changes its pinned revision, a maintainer fetches the file with their own access token, re-derives the graph from it, and records the result in the pull request.</span></li>
 <li><span class="inv">X13</span> <span class="stmt">Every behaviour change has a test that fails without it. A test asserts observable behaviour. It does not assert source text, declaration order, hashes, or recorded outputs as a shortcut for behaviour, and such a test counts towards no tier of <a href="#s7-4">§7.4</a>. A validation change (<a href="#s8-9">§8.9</a>) to a published number follows <span class="inv">X8</span>. A verification change that moves published numbers, such as a fidelity fix, carries the price-change report and the scoring harness&rsquo;s reported values on published units, and is never rejected for exposing an error elsewhere (<span class="inv">VAL-11</span>). A refactor shows identical output on the byte gate and on the dashboard&rsquo;s corpus: the recorded configuration of every ledger unit the dashboard can simulate, re-run through the scoring harness, with no measured value read. A pull request may run only the corpus points that reach a function it changes; the whole corpus runs before every release. A pull request that is both a refactor and a behaviour change is split.</span><span class="enf"><b>Checked by:</b> the byte gate in <code>inference-sim</code>; the corpus comparison, run by the scoring harness at the pinned commit on the head of a pull request when a reviewer starts it; the landing gate (<span class="inv">VAL-6</span>); mutation checks (T7) on the functions a pull request changes and those covered by any test it changes, with the full sweep nightly and on release tags. <b>Maintainer practice</b> (<a href="#s4-kinds">§4.2</a>): a reviewer starts the corpus comparison on every pull request that its author calls a refactor, and approves it only if every point is identical.</span></li>
 <li><span class="inv">X14</span> <span class="stmt">A pull request&rsquo;s description is accurate: the commit hashes it lists are the branch heads, it merges cleanly, and every invariant it cites exists.</span><span class="enf"><b>Maintainer practice</b> (<a href="#s4-kinds">§4.2</a>): the reviewer reads the description against the head before approving.</span></li>
 <li><span class="inv">X15</span> <span class="stmt">Each validation rule exists once, in Go, in <code>substrate/validate</code>. Python tools validate data by calling the simulator&rsquo;s <code>validate</code> command. A Python check that restates a Go rule must pass a test that runs both on the same set of failing examples.</span><span class="enf"><b>Checked by:</b> the parity test in <code>substrate</code>.</span></li>
@@ -1261,7 +1261,7 @@ type HostCosts struct {
 <li>the <b>phases</b>: warm-up, measured window and drain, each defined by a rule. The measured window is the stretch whose requests and tokens form every reported value. A request belongs to the window by its arrival time, and latency statistics are taken over those requests, including those that finish during the drain. Throughput counts tokens by their emission time within the window. The frame records both rules, and a source whose client uses another rule is simulated with its rule, which the point names;</li>
 <li>the <b>stop rule</b>: the end of the workload (every request it generates has a fate), a horizon (a simulated time at which the run stops), or whichever comes first. How many requests arrive is the workload&rsquo;s, never the frame&rsquo;s (<span class="inv">SIM-20</span>). The stop rule has no schema default: a frame document that states none is refused;</li>
 <li>the <b>acceptance conditions</b> under which the run counts for this frame, such as achieved concurrency within a tolerance of the target, and few enough requests unfinished at the horizon;</li>
-<li>the <b>metric definitions</b> (§8.7), including the goodput targets of each service-level class;</li>
+<li>the <b>metric definitions</b> (§8.7), including the goodput targets of each service-level class and the statistic of the decision objectives (<a href="#s15-1">§15.1</a>);</li>
 <li>the <b>replications</b> and the rule for their intervals (§8.8);</li>
 <li>the <b>observations</b>: what the run records beyond its reported values, such as router decisions and per-engine series, none of which changes what is simulated (<span class="inv">SIM-10</span>);</li>
 <li>the <b>data</b>: the catalog and the coefficient registry (<span class="inv">SIM-6</span>).</li>
@@ -2088,12 +2088,14 @@ changes how a step is simulated.</p>
 
 <h3 id="s15-1">15.1 Which errors change a decision</h3>
 <p>A <b>decision case</b> is the set of points an operator chooses among: one model, workload and chip, with several
-configurations, each at several concurrencies. A point has three objectives, each stated so that larger is better:</p>
+configurations, each at several concurrencies. A point is a full stack configuration: its engine settings, its router
+configuration, and its instance and pool counts. A point has three objectives, each stated so that larger is better:</p>
 <ul>
 <li>throughput per GPU (within a case the chip is fixed, so this orders points as throughput per dollar does);</li>
-<li>interactivity, a rate in output tokens per second, defined in physical quantities. For a request <i>i</i> with <i>n<sub>i</sub></i> &ge; 2 output tokens, its time per output token is <i>t<sub>i</sub></i> = (time of its last output token &minus; time of its first) / (<i>n<sub>i</sub></i> &minus; 1), a duration per output token. The population is the measured window&rsquo;s requests (<a href="#s8-6">§8.6</a>) that complete with at least two output tokens; the others are excluded, and their count is recorded. The P90 is taken by linear interpolation between order statistics, and interactivity = 1 / P90<sub><i>i</i></sub>(<i>t<sub>i</sub></i>). The quantile is taken in seconds per output token, the metric registry&rsquo;s unit for durations (<a href="#s8-7">§8.7</a>), so the value never depends on how a source stores time: a source that reports time per output token in milliseconds is converted explicitly, at 1,000 ms per second, never by a bare constant (<span class="inv">DEV-8</span>). In words, interactivity is about the P10 per-request decode rate, the rate that 90% of requests meet or exceed. It is the P90 interactivity InferenceX publishes for its fixed-sequence runs, with time per output token as vLLM&rsquo;s benchmark client computes it. The P90 inter-token latency is not used: the tokens of one step reach the client together, so under speculative decoding most gaps are zero and its P90 can be zero;</li>
-<li>the P90 time to first token, through its reciprocal. In logarithms this is its negative.</li>
+<li>interactivity, a rate in output tokens per second, defined in physical quantities. For a request <i>i</i> with <i>n<sub>i</sub></i> &ge; 2 output tokens, its time per output token is <i>t<sub>i</sub></i> = (time of its last output token &minus; time of its first) / (<i>n<sub>i</sub></i> &minus; 1), a duration per output token. The population is the measured window&rsquo;s requests (<a href="#s8-6">§8.6</a>) that complete with at least two output tokens; the others are excluded, and their count is recorded. With the statistic <i>s</i> below, interactivity = 1 / <i>s</i><sub><i>i</i></sub>(<i>t<sub>i</sub></i>). A percentile is taken by linear interpolation between order statistics, and for the mean, <i>s</i> is the mean. The quantile is taken in seconds per output token, the metric registry&rsquo;s unit for durations (<a href="#s8-7">§8.7</a>), so the value never depends on how a source stores time: a source that reports time per output token in milliseconds is converted explicitly, at 1,000 ms per second, never by a bare constant (<span class="inv">DEV-8</span>). Under the default P90, interactivity is in words about the P10 per-request decode rate, the rate that 90% of requests meet or exceed. It is then the P90 interactivity InferenceX publishes for its fixed-sequence runs, with time per output token as vLLM&rsquo;s benchmark client computes it. The P90 inter-token latency is not used: the tokens of one step reach the client together, so under speculative decoding most gaps are zero and its P90 can be zero;</li>
+<li>the time to first token at the statistic <i>s</i>, through its reciprocal. In logarithms this is its negative.</li>
 </ul>
+<p>The <b>statistic</b> <i>s</i> of the decision objectives is not fixed at the P90. It is one of the frame document&rsquo;s metric definitions (<a href="#s8-6">§8.6</a>, <span class="inv">SIM-19</span>): a percentile such as the median, P90 or P99, or the mean. One <i>s</i> serves both time objectives, and throughput per GPU does not depend on it. When the frame names none, <i>s</i> is the P90, the InferenceX-compatible definition. The default is named and recorded with its source (<span class="inv">SIM-20</span>).</p>
 <p>An <b>oriented log objective</b> is the natural logarithm of one of these. The tolerance &epsilon; is one number for
 all objectives, recorded in the stage&rsquo;s artifact (<span class="inv">DEC-5</span>). A point <b>dominates</b>
 another on a set of objectives when it is better on each oriented objective by more than a factor
@@ -2121,7 +2123,7 @@ fitting folds, the registry&rsquo;s writer turns them into entries of method <co
 (<a href="#s9-2">§9.2</a>), and the next fit starts from those entries. The calibration stage never edits the
 registry itself.</p>
 <p>A point the simulator does not answer, because no engine module models its layout, model or setting, has no
-prediction. The model of <a href="#s15-3">§15.3</a> that reads the simulator&rsquo;s differences cannot place it. The
+prediction. The model of <a href="#s15-3">§15.3</a> that reads the simulator&rsquo;s values cannot place it. The
 calibration stage can still estimate its objectives from the discrepancy alone, an interpolation between measured
 configurations. When the calibration stage is present, those estimates are inputs to the decision stage&rsquo;s
 fallback model. The decision stage never depends on them: it places every unanswered point without the calibration
@@ -2130,37 +2132,55 @@ stage. Such a point is an <b>estimated point</b>, not a simulated one, and is al
 
 <h3 id="s15-3">15.3 The decision stage</h3>
 <p>The decision stage (<code>substrate/decision/</code>) gives, for an ordered pair of points of one case and one
-front, the probability that the first dominates the second. A point is <b>answered</b> on a front when the simulator
+front, the probability that the first dominates the second. It reads that probability from a latent landscape of the case
+(below). A point is <b>answered</b> on a front when the simulator
 ran it and gave a value for every objective of the front.</p>
-<p><b>Inputs.</b> The inputs are properties of the two setups and of the case. Between the two points: the
-simulator&rsquo;s predicted differences of the oriented log objectives, the calibration stage&rsquo;s mean differences
-and spreads when it is present, and the differences of their parallel degrees, GPU counts, engine settings and
-concurrencies. Of each setup: its layout and the engine that runs it. Of the case: model architecture properties (total
-and active parameters), chip properties (memory size, memory bandwidth, compute rate) and request lengths (input and
-output). The engine is a property of the setup, carried as a number and never as a name (<span class="inv">X2</span>).
-No identifier of a model, a chip or a data source is an input, so a model or chip the stage was not fitted on is
-described by its properties. Because the simulator and calibration inputs are differences, a shared error cancels
-before it reaches the stage. The artifact lists the inputs its models read.</p>
-<p><b>Two models for each front.</b> Each front has two models, each an ensemble of gradient-boosted trees.</p>
+<p><b>Inputs.</b> The inputs are properties of the setups and of the case, and, from the simulator, case-centred values of each
+point. For each point of a case: the simulator&rsquo;s predicted oriented log objectives, and the calibration stage&rsquo;s
+mean values and spreads when it is present, each as a case-centred value (below); and its parallel degrees,
+GPU counts, engine settings and concurrencies. Of each setup: its layout; the engine that runs it; whether KV offload is
+enabled, the number of its offload tiers and their total size; and its speculation method, which is one of multi-token prediction, a draft
+model, EAGLE, n-gram, none, or other, where other codes every method that an engine&rsquo;s surface list registers (<span class="inv">VLM-4</span>, <span class="inv">SGL-4</span>) and none of the first four names. Of the case: model architecture properties (total and active parameters), chip properties
+(memory size, memory bandwidth, compute rate) and request lengths (input and output). The engine and the speculation
+method are each carried as a category code and never as a name (<span class="inv">X2</span>). The simulator is BLIS&rsquo;s
+own and the only one: no other simulator&rsquo;s output is an input, and none ships inside BLIS. No identifier of a model,
+a chip or a data source is an input, so a model or chip the stage was not fitted on is described by its properties.
+Because the simulator and calibration inputs are case-centred, an error shared by every point of a case cancels before it reaches the stage. The
+artifact lists the inputs its models read.</p>
+<p><b>One landscape for all fronts.</b> The stage&rsquo;s learner is a <b>latent landscape</b>. For each point of a case it
+predicts the point&rsquo;s oriented log objectives jointly, as one vector with its spread, and the probability that one point
+dominates another on a front is read from the two predicted vectors. Every pair is therefore read from one prediction for
+each point. The dominance of the predicted values is transitive, and the four fronts, which read different subsets of
+the same vector, agree with one another. A classifier fitted to pairs gives each pair its own answer and need not do
+either. It stays in the design only as a comparator, which the grades of <a href="#s15-6">§15.6</a> run it against. The
+landscape reads the simulator&rsquo;s and the calibration stage&rsquo;s values only as <b>case-centred</b> values: each
+point&rsquo;s value less the mean of the case&rsquo;s points, for each objective. A constant added to every point of a case
+then leaves every output unchanged (<span class="inv">DEC-4</span>). A learner that also read the raw columns would not
+have this property. The landscape has two forms.</p>
 <ul>
-<li>The <b>simulator model</b> reads all the inputs. It is monotone in each predicted difference: a larger predicted
-advantage of the first point never lowers the probability that it dominates. It is fitted on both orderings of every
-pair whose two points the simulator answered.</li>
-<li>The <b>fallback model</b> has the same inputs with the simulator&rsquo;s differences masked, so they are missing
-for every pair. It is fitted on both orderings of every pair, answered or not. It places any pair with a point that the
-simulator did not answer on the front. When the calibration stage is present, its estimates of an unanswered point
+<li>The <b>simulator model</b> reads all the inputs. It is monotone in each predicted case-centred value: a larger predicted
+advantage of the first point over the case&rsquo;s mean never lowers the probability that it dominates, and a larger one of the second never raises it. It is fitted on the points that the
+simulator answered.</li>
+<li>The <b>fallback model</b> has the same inputs with the simulator&rsquo;s values masked, so they are missing
+for every point. It is fitted on every point, answered or not. It places any point that the simulator did not answer on
+the front. When the calibration stage is present, its estimates of an unanswered point
 (<a href="#s15-2">§15.2</a>) are among the fallback&rsquo;s inputs. Every point it places is labelled estimated
 (<span class="inv">DEC-3</span>).</li>
 </ul>
 <p>The stage thus places every point on every front, whether or not the simulator answered it, and with or without the
 calibration stage.</p>
-<p><b>Normalisation.</b> Either model gives two estimates for a pair, one for each order. They are normalised together:
-each estimate is divided by the larger of one and the sum of the two. The probabilities that each point dominates the
-other then sum to at most one, and the answer does not depend on the order in which the pair is presented. What remains
-of the unit mass is the probability that neither point dominates the other. It is zero when the two estimates sum to
-more than one (<span class="inv">DEC-4</span>).</p>
-<p>A point is on the predicted front of a set of objectives unless some other point dominates it, on that set, with
-probability above one half.</p>
+<p><b>Two directions of a pair.</b> Either model gives two estimates for a pair, one for each order. They are normalised
+together: each estimate is divided by the larger of one and the sum of the two. The probabilities that each point
+dominates the other then sum to at most one, and the answer does not depend on the order in which the pair is presented.
+What remains of the unit mass is the probability that neither point dominates the other. It is zero when the two
+estimates sum to more than one (<span class="inv">DEC-4</span>).</p>
+<p>The <b>predicted front</b> of a set of objectives is found from a graph whose nodes are the points of the case and
+which has an edge from <i>a</i> to <i>b</i> when <i>a</i> dominates <i>b</i> on that set with probability above one half.
+A point is on the predicted front when it lies in a source component of the graph, that is, in a set of points that reach
+one another and that no point outside the set reaches. Where the graph has no cycle, these are the points that no other point
+dominates with probability above one half. The rule does not use an expected front score. A selection of the front
+that maximised the expected front F1 was evaluated: it raised precision and lowered recall, lowered the front F1 for every
+learner, and left the configuration order unchanged (§15.6). That is a reason to keep the rule.</p>
 
 <h3 id="s15-4">15.4 Fitting the stages</h3>
 <p>Both stages are fitted offline by writer scripts in their directories, in the way coefficients are
@@ -2169,17 +2189,22 @@ the role that §10.2 gives it:</p>
 <ul>
 <li>Fitting reads units with the role <code>fit</code>.</li>
 <li>Choosing among candidate forms, settings and inputs reads units with the role <code>select</code>, only through the
-select job.</li>
+select job. The choice is made inside each training part: a candidate&rsquo;s score is the mean of its front F1 and its
+configuration order on the inner validation cases, and the chosen form is the simplest whose score is within 0.005 of
+the best.</li>
 <li>Reporting typical error reads units with the role <code>validate</code>, only through the error job.</li>
 </ul>
 <p>No fit reads a held-out unit.</p>
-<p><b>Training pairs.</b> A decision case can hold units of several roles. Training pairs are formed within a case, and
-only between points whose units have the same training role (<code>fit</code>, <code>select</code> or
+<p><b>Training points and pairs.</b> A decision case can hold units of several roles. The landscape is fitted on points of
+units with the role <code>fit</code> only. Training pairs, which the comparator classifier and the certification bound read
+(<a href="#s15-7">§15.7</a>), are formed within a case, and only between points whose units have the same training role (<code>fit</code>, <code>select</code> or
 <code>validate</code>), so that each pair is read under one role (<span class="inv">D2</span>). A point whose unit is
 <code>held</code> or <code>anchor</code> is never in a training pair. Every training point has a ledger unit; a point
 with none is refused (<span class="inv">DEC-2</span>). A training point enters the pairs of a front only if its measured
-values include every objective of that front. A row of a training-only source (<a href="#s10-1">§10.1</a>) that records
-no P90 time to first token, for example, enters the fronts that do not use it and no other. A pair needs no simulator
+values include every objective of that front, at the statistic <i>s</i> the stage is trained for. A row of a training-only
+source (<a href="#s10-1">§10.1</a>) that records no time to first token at <i>s</i>, for example, enters the fronts that
+do not use it and no other. The stage is trained and graded for one <i>s</i> at a time, using only rows that record that
+<i>s</i>, so a decision on the median, the mean or the P99 uses every source that records it and not only the P90 rows. A pair needs no simulator
 answer: a pair with an unanswered point trains the fallback model alone (<a href="#s15-3">§15.3</a>).</p>
 <p>The decision stage reads calibration features when the calibration stage is present. If the calibration features of
 a training case came from a calibration fitted on that case, they would be more accurate than the features of any new
@@ -2188,7 +2213,7 @@ therefore <b>cross-fitted</b>: the model&ndash;chip groups of the training data 
 case&rsquo;s features come from a fit that excluded its part (<span class="inv">DEC-2</span>).</p>
 <p>A fit writes its stage&rsquo;s artifact: the fitted parameters, the training data&rsquo;s content hash and role
 counts, the forms and settings the <code>select</code> units chose, and the writer&rsquo;s commit. The decision stage&rsquo;s
-artifact also holds the certification of <a href="#s15-7">§15.7</a>. An artifact is data
+artifact also records its statistic <i>s</i> and holds the certification of <a href="#s15-7">§15.7</a>. An artifact is data
 in the sense of <a href="#s3-3">§3.3</a>: it is embedded in the release and may be replaced by a path, so a candidate
 artifact can be judged before it lands.</p>
 
@@ -2201,7 +2226,8 @@ calibration stage&rsquo;s predictive mean and interval, and names the artifact t
 <li><b><code>blis front</code>.</b> Given the <code>Result</code> documents of the candidates of one or more decision
 cases, it returns each point&rsquo;s predicted membership of each front, the probability that it is on each front,
 and, for any requested pair, the probability that one dominates the other and whether the pair is certified
-(<a href="#s15-7">§15.7</a>). Estimated points are included and labelled.</li>
+(<a href="#s15-7">§15.7</a>). Estimated points are included and labelled. It refuses a <code>Result</code> or an
+artifact whose statistic differs from the frame&rsquo;s.</li>
 </ul>
 <p>Search over which candidates to simulate belongs to the applications that call these commands
 (<a href="#s5-5">§5.5</a>). The stages know nothing of how candidates were chosen.</p>
@@ -2286,19 +2312,36 @@ group.</span></li>
 is labelled estimated, in the <code>Result</code>, in <code>blis front</code>&rsquo;s output and in every grade that
 counts it.</span><span class="enf"><b>Checked by:</b> schema validation and a test on a scenario the engine modules
 refuse.</span></li>
-<li><span class="inv">DEC-4</span> <span class="stmt">The decision stage&rsquo;s inputs from the simulator and the
-calibration stage are differences between the two points of a pair, so one constant per objective added to every point
-of a case leaves its output unchanged; it is monotone in each predicted difference; and, for every pair, its
+<li><span class="inv">DEC-4</span> <span class="stmt">The decision stage&rsquo;s inputs from the simulator, which is BLIS&rsquo;s own and the only one, and from the
+calibration stage are read only as case-centred values (each point&rsquo;s value less the mean of the case&rsquo;s points, for each objective), so one constant per objective added to every point
+of a case leaves its output unchanged; it is monotone in each predicted case-centred value, as the simulator model states; and, for every pair, its
 probabilities that each point dominates the other, normalised together, sum to at most one and do not depend on the
-order of the pair; and no input is an identifier of a model, a chip or a data source.</span><span class="enf"><b>Checked by:</b> property tests over random case offsets and random pairs of the training
-data.</span></li>
+order of the pair; and no input is an identifier of a model, a chip or a data source.</span><span class="enf"><b>Checked by:</b> property tests over random case offsets, applied to the latent landscape itself, and over random pairs of the training
+data; a test that the four fronts of a case read one per-point prediction; a test that no input names a simulator other
+than BLIS.</span></li>
 <li><span class="inv">DEC-5</span> <span class="stmt">Each stage ships as one artifact per release that records its
-training data&rsquo;s content hash and role counts, the forms and settings chosen, the dominance tolerance &epsilon;, the certification of <span class="inv">DEC-6</span>
+training data&rsquo;s content hash and role counts, the forms and settings chosen, the dominance tolerance &epsilon;, the inputs it reads, its training support (each configuration dimension that varied within its training cases, with its
+range), its statistic <i>s</i>, the certification of <span class="inv">DEC-6</span>
 and the writer&rsquo;s commit; the stage, the dashboard&rsquo;s decision grades and <code>blis front</code> use that one
 &epsilon;; and a new artifact lands only with its held-out decision grades from the scoring harness, against those of the
-artifact it replaces and of the simulator alone.</span><span class="enf"><b>Checked by:</b> the writer&rsquo;s
+artifact it replaces and of the simulator alone. A statistic of the artifact that differs from the frame&rsquo;s is refused by <code>blis front</code>. For each dimension along which the points of a case
+differ, <code>blis front</code> reports one of three classes. A <b>dimension</b> is one field of the setup: one engine setting, one router setting, one count; a bundle such as the router configuration is never classed as a whole, and each of its fields is classed alone. A dimension <b>varied in training</b> when, among the points of every case with a training role (<span class="inv">DEC-2</span>: fit, select or validate), two points differ in its value. (a) The dimension varied in training: no flag. (b) It did
+not vary in training, but the simulator models it with the upstream&rsquo;s own code, as it does the router configuration
+and the scheduler plugins: the report says &ldquo;not varied in training; carried by the simulator&rsquo;s upstream router
+model&rdquo;. The hosted router runs the router&rsquo;s own logic, so the simulator&rsquo;s predictions carry the
+dimension&rsquo;s effect, but a stage trained where the dimension never varied does not learn how to use those differences
+and can flatten them. So for every pair of points that differ only along a class (b) dimension, <code>blis front</code> reports the
+simulator&rsquo;s own verdict beside the stage&rsquo;s, and marks the pair where they disagree. When every
+dimension along which a case&rsquo;s points differ, other than load, is class (b), the case&rsquo;s front and order
+are the simulator&rsquo;s own, and the stage&rsquo;s verdicts are reported beside them. (c) Neither, as for the instance count when it did not vary: the
+verdicts of the case are marked <b>extrapolated</b>. The artifact records the dimensions of class (a), and the
+simulator&rsquo;s surface list (<a href="#s7-5">§7.5</a>) says which fields are modelled by upstream code: a field is class (b) when its item has the status modelled and its code is the upstream&rsquo;s own. When the dimensions along which a case&rsquo;s points differ fall in more than one class, each is reported in its own class, and the case&rsquo;s verdicts take the class of the least supported of them, in the order (a), (b), (c). The command never
+refuses a case for its classes: fitting the stage on the operator&rsquo;s own runs (<a href="#s15-4">§15.4</a>) is the way to give a dimension
+support. It is refused when its held-out front F1 or its configuration order is
+lower than the replaced artifact&rsquo;s by more than 0.02.</span><span class="enf"><b>Checked by:</b> the writer&rsquo;s
 <code>--check</code> and the validators; the dashboard&rsquo;s test that it grades with the artifact&rsquo;s
-&epsilon;; the landing gate (<span class="inv">VAL-6</span>), extended to artifacts.</span></li>
+&epsilon;; the landing gate (<span class="inv">VAL-6</span>), extended to artifacts, with a test that a <code>Result</code> or an artifact whose statistic differs from the frame&rsquo;s is refused by <code>blis front</code>, and that a case that varies only a router setting is reported in class (b), not marked extrapolated, and carries the simulator&rsquo;s verdict beside the stage&rsquo;s for each pair that differs only in that setting, with disagreements marked, takes the simulator&rsquo;s front and order when it varies nothing else but load, that a case that varies only an instance count that training did not vary is marked extrapolated, and that neither is refused; and that a candidate 0.03 below the
+replaced artifact on either grade is refused and one 0.01 below is accepted.</span></li>
 <li><span class="inv">DEC-6</span> <span class="stmt">A pair is certified on a front only when the front has a bound,
 the simulator answered both points on it, and the pair&rsquo;s margin exceeds the bound strictly. A front&rsquo;s bound
 is the (1&nbsp;&minus;&nbsp;&alpha;) quantile of the separating errors of its eligible training pairs, and there is none
@@ -2374,7 +2417,7 @@ writer&rsquo;s <code>--check</code>.</span></li>
 <tr><td><b>Exactly pinned, experimental</b></td><td>A run is exactly pinned when its build and data are committed and unmodified, as §3.3 states. Any other run is experimental. Only exactly pinned results are published.</td></tr>
 <tr><td><b>Experimental frame</b></td><td>The recorded description of what a run measures, stated by two documents: the workload, which is its generator, and the frame document, which states the rest: the seed, initial state, phases (warm-up, measured window, drain), stop rule, acceptance conditions, metric definitions, replications, observations and the data in use (§8.6).</td></tr>
 <tr><td><b>Extrapolated, unidentified</b></td><td>Flags on a lookup or coefficient. Extrapolated: used outside the range of inputs its fit covered. Unidentified: its fit data do not determine its value. Both lower its rank for <span class="inv">VAL-3</span> (§9.3, <span class="inv">VAL-10</span>).</td></tr>
-<tr><td><b>Fallback model</b></td><td>The decision stage&rsquo;s second model for each front. It has the inputs of the simulator model with the simulator&rsquo;s differences masked, is fitted on every pair, and places any pair with a point the simulator did not answer (§15.3).</td></tr>
+<tr><td><b>Fallback model</b></td><td>The decision stage&rsquo;s second model of the latent landscape. It has the inputs of the simulator model with the simulator&rsquo;s values masked, is fitted on every point, and places any point the simulator did not answer (§15.3).</td></tr>
 <tr><td><b>Field list</b></td><td>The generated list (<code>fields.json</code>) of every configuration field and environment variable an upstream commit reads, each with a BLIS status (<span class="inv">VLM-3</span>).</td></tr>
 <tr><td><b>FLOPs</b></td><td>Floating-point operations.</td></tr>
 <tr><td><b>Frame document</b></td><td>The document that states how a run is measured: everything in the experimental frame except the generator (<span class="inv">SIM-19</span>, §8.6).</td></tr>
@@ -2408,6 +2451,7 @@ writer&rsquo;s <code>--check</code>.</span></li>
 <tr><td><b>KV-cache manager, KV-cache spec</b></td><td>In vLLM, the code that decides which blocks a request&rsquo;s KV cache holds, which prefix blocks it shares and which blocks are evicted. The model&rsquo;s layers are grouped, and each group has a <b>KV-cache spec</b>, such as full attention, sliding window or Mamba state. A registration table maps each spec type to a manager, and a coordinator runs one manager per group (§7.1).</td></tr>
 <tr><td><b>Landing gate</b></td><td>The accuracy check a coefficient or pricing change must pass to merge (<span class="inv">VAL-6</span>).</td></tr>
 <tr><td><b>Lane</b></td><td>A group of held-out points judged together: the points that share an engine, modelled commit, chip, model and layout. The landing gate judges each lane (<span class="inv">VAL-6</span>).</td></tr>
+<tr><td><b>Latent landscape</b></td><td>The decision stage&rsquo;s learner: for each point of a case it predicts the oriented log objectives jointly, as one vector with its spread, and reads the probability of dominance from the vectors, so the dominance of predicted values is transitive and the four fronts agree (§15.3).</td></tr>
 <tr><td><b>Layout</b></td><td>How a model is split across GPUs: the tensor, pipeline, data, expert and context parallel widths, and where each rank is placed.</td></tr>
 <tr><td><b>Ledger</b></td><td>The committed list of every measured unit from every data source, with the rule that gives each unit a role (<code>substrate/catalog/ledger/</code>, §10).</td></tr>
 <tr><td><b>Legacy table, legacy side</b></td><td>The legacy table lists the units that were given a fit side or a held side before the ledger existed. Each keeps its side, and a held unit on a legacy side is reported as not blind (§10.2).</td></tr>
@@ -2623,12 +2667,14 @@ writer&rsquo;s <code>--check</code>.</span></li>
 <h3 id="appC-v600">Changes from v6.0.0</h3>
 <ul>
 <li><b>Engines stay independent.</b> The simulator adopts a pool&rsquo;s host-side facts, once and as fixed structure, from the engine built for that pool, never through another engine&rsquo;s form of the scenario, and applies no engine&rsquo;s rule to another engine&rsquo;s pool; every fact is a stated value or an explicit absence (<span class="inv">SIM-21</span>). The router and the autoscaler see a pool only through what its engine publishes, and the router&rsquo;s block size is checked against each pool&rsquo;s page (<span class="inv">SIM-22</span>). An engine is added by its own directory and one registration entry, with no edit to another engine, no branch on an engine kind, no mutable state shared between engines and a deterministic registry (<span class="inv">X30</span>). A rule of one engine written in neutral words is an engine&rsquo;s rule wherever it sits, and does not belong in the substrate (<span class="inv">X2</span>). A lowering reads the listed inputs of <a href="#s6-1">§6.1</a> and never decides on a catalog model name (<span class="inv">X3</span>). Table 1 adds these to what the simulator and the cost model must never contain, and the host facts and shared plan-building helpers to what <code>contracts</code> owns. Construction gains a third phase, Adopt; the simulator prices host costs through its own interface, and the <code>Environment</code> stays a pure function (<a href="#s6-3">§6.3</a>). A pairing of pools of different engine kinds for P/D needs an engine-neutral predicate and one declared protocol and wire layout, and is refused by name when either is missing (<a href="#s6-2">§6.2</a>), and <a href="#s8-11">§8.11</a> states what a parallel run must keep.</li>
+<li><b>The decision stage reads a latent landscape.</b> The stage&rsquo;s learner predicts each point&rsquo;s oriented log objectives jointly, so dominance between predicted points is transitive and the four fronts agree; the pairwise classifier stays only as a comparator. Its inputs gain whether KV offload is enabled with the number and total size of its tiers, and the speculation method, which has a code for every method outside the four named. The simulator and calibration inputs are read as case-centred values (<span class="inv">DEC-4</span>). Its simulator input is BLIS&rsquo;s own alone. The front is now the source components of the graph of dominance above one half. Where the graph has no cycle this is the set of points that no other point dominates, as before; where it has a cycle, the former rule left every point of the cycle off the front and the new rule puts them on it, and the pairwise comparator can produce such cycles. An expected-front-F1 selection, which lowers front F1, is not adopted (<a href="#s15-3">§15.3</a>). A candidate artifact is refused when its held-out front F1 or configuration order is lower than the replaced artifact&rsquo;s by more than 0.02 (<a href="#s15-3">§15.3</a>, <span class="inv">DEC-5</span>). <span class="inv">X12</span> lets a vendor <code>config.json</code> over 1 MB be committed gzipped, with digests taken of the decompressed bytes.</li>
+<li><b>A decision point is a full stack configuration.</b> A point holds engine settings, router configuration and counts; the artifact records the training support of each dimension, and <code>blis front</code> reports each varied dimension in one of three classes (varied in training; not varied but carried by the simulator&rsquo;s upstream-code model; neither, marked extrapolated), never refuses a case for its class, and for a case whose points differ only along upstream-modelled dimensions other than load takes the simulator&rsquo;s own front and order and reports the stage&rsquo;s beside them (<a href="#s15-1">§15.1</a>, <span class="inv">DEC-5</span>). A dimension is one field of the setup, and a case that varies several classes takes the least supported.</li>
+<li><b>The decision statistic is the frame&rsquo;s.</b> The statistic of the time objectives, the P90 by default, is a metric definition of the frame document and may be another percentile or the mean (<a href="#s15-1">§15.1</a>, <span class="inv">SIM-19</span>). The default is named and recorded with its source (<span class="inv">SIM-20</span>). The stage is trained and graded for one statistic using only rows that record it, its artifact records it, and <code>blis front</code> refuses a <code>Result</code> or artifact whose statistic differs from the frame&rsquo;s.</li>
 </ul>
 
 <h3 id="appC-v500">Changes from v5.0.0</h3>
 <ul>
 <li><b>One home for each input.</b> Every input that changes what is simulated is a field in exactly one of the scenario, the workload and the frame document; the command line names them and controls only the process; a catalog preset is filled in, never overridden; a recorded copy is never read as configuration (<span class="inv">SIM-19</span>). A field BLIS owns that shapes the workload or the deployment has no built-in value; an engine or router field left unset takes the upstream&rsquo;s default, as <span class="inv">X1</span> requires; every resolved input is recorded with its source (<span class="inv">SIM-20</span>). <span class="inv">SIM-6</span> (the frame names the data, and no environment variable does), <span class="inv">SIM-10</span> (a process control changes nothing simulated) and <span class="inv">SIM-11</span> (the workload and frame documents are inputs the simulator reads) change with them, and the experimental frame is stated by the workload and the frame document (<a href="#s8-6">§8.6</a>). This is the reason for the major version.</li>
-
 <li><b>Interactivity is InferenceX&rsquo;s.</b> A decision objective&rsquo;s interactivity is the reciprocal of the P90 of the requests&rsquo; time per output token, in output tokens per second, with every duration in one canonical unit before the quantile is taken. It is the statistic the decision stage is trained and graded on, not the reciprocal of the P90 inter-token latency (<a href="#s15-1">§15.1</a>).</li>
 </ul>
 <footer>
