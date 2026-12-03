@@ -9,6 +9,7 @@
 <tr><td><b>Architecture features</b></td><td>The numbers and structure of a model graph: its dimensions, layer types and data types. They are kept apart from the checkpoint identity (§6.1).</td></tr>
 <tr><td><b>Blocker backlog</b></td><td>The ranked list, per engine, of everything that lowers coverage or grade, with the points each entry blocks or demotes (§11.6).</td></tr>
 <tr><td><b>Byte gate</b></td><td>A fixed set of scenarios whose output must stay byte-identical across a refactor (<span class="inv">SIM-4</span>).</td></tr>
+<tr><td><b>Build site</b></td><td>The one place in the simulator that imports engine modules and registers each engine kind (<span class="inv">X30</span>).</td></tr>
 <tr><td><b>Calibration stage</b></td><td>The part of the substrate that maps a simulated point to a predictive distribution of what would be measured (§15.2).</td></tr>
 <tr><td><b>Candidate job</b></td><td>The half of a scoring run that runs the candidate&rsquo;s code, with no partition secret and no network, and writes one prediction per unit (§10.2).</td></tr>
 <tr><td><b>Catalog</b></td><td>The published facts about chips, devices, networks, workloads and models, with each model&rsquo;s graph, in <code>substrate/catalog/</code> (§3).</td></tr>
@@ -62,6 +63,7 @@
 <tr><td><b>HMAC</b></td><td>A keyed hash. Without the key (here, the partition secret) the output cannot be predicted.</td></tr>
 <tr><td><b>Holm correction</b></td><td>A way to test many lane, criterion and metric claims at once while keeping the chance of any false pass at the stated level (<span class="inv">VAL-6</span>).</td></tr>
 <tr><td><b>Host facts</b></td><td>What the simulator reads of a built engine that is not in its plan: the admission rule, the stream interval, the series the engine publishes, its roles, and labels recorded and never interpreted (§6.3).</td></tr>
+<tr><td><b>HostPricer</b></td><td>The interface through which the simulator prices an engine&rsquo;s host work from the code identity its plan names. Only the simulator implements it, and no engine may call or import it (§6.3).</td></tr>
 <tr><td><b>Hosting contract</b></td><td>The interface between the simulator and the router fork&rsquo;s embedded router: clock, runtime, sessions and KV events. The router fork owns it, with its conformance suite, so the fork depends on no BLIS module (<span class="inv">RTR-3</span>, <a href="#s5-3">§5.3</a>).</td></tr>
 <tr><td><b>In-flight depth</b></td><td>The most engine steps that run at once, <code>PoolPlan.InFlight</code>: 1 without asynchronous or overlap scheduling (<span class="inv">SIM-7</span>).</td></tr>
 <tr><td><b>Inert, unproven</b></td><td>A field status that a release plan may allow for a stated period (§1): a field believed to have no effect, whose proof is still to come.</td></tr>
@@ -144,6 +146,7 @@
 <tr><td><b>Source adapter</b></td><td>The code under <code>substrate/ledger/</code> that reads one data source and writes its unit list into <code>substrate/catalog/ledger/</code> (<span class="inv">X2</span>, §10.1).</td></tr>
 <tr><td><b>stack.json</b></td><td>The record, published with each <code>inference-sim</code> release, of its own commit, the router fork&rsquo;s commit, the upstream commit each engine module models, its Go toolchain version and its llm-d guides commit (<span class="inv">SIM-3</span>).</td></tr>
 <tr><td><b>Staging buffer</b></td><td>A region of host memory through which a move passes between a storage device and the GPU (§6.1).</td></tr>
+<tr><td><b>Store-format identity</b></td><td>What two engines must declare equal for one to read the blocks the other wrote to a shared file-system tier: the page and layout of the plan&rsquo;s KV groups, and the hashing and file layout of the host facts (§6.3, <span class="inv">SIM-18</span>).</td></tr>
 <tr><td><b>Substrate</b></td><td>The engine-independent foundation: the <code>substrate/</code> directory of <code>inference-sim</code> (§3).</td></tr>
 <tr><td><b>Surface list</b></td><td>The generated list of every feature an upstream commit offers, each with a BLIS status.</td></tr>
 <tr><td><b>Token record</b></td><td>The per-request counts an engine emits: prompt tokens, tokens served from local and external caches, tokens computed and tokens emitted (<span class="inv">SIM-12</span>).</td></tr>
@@ -160,6 +163,7 @@
 <tr><td><b>Validity domain</b></td><td>The range of models, chips, layouts, concurrencies, sequence lengths and replica counts that held-out data cover (§8.9).</td></tr>
 <tr><td><b>Value class</b></td><td>A range of values of a modelled field that its evidence covers: the values the evidence sets, or a range split at every threshold the upstream compares the field with (<span class="inv">VLM-3</span>).</td></tr>
 <tr><td><b>Verification, validation</b></td><td>Checking that the simulator does what its model says (verification), and checking that the model matches the real system (validation) (§8.9).</td></tr>
+<tr><td><b>Wire layout</b></td><td>What the two engines of a P/D pair must declare equal for one to read the KV the other moves: the connector protocol, the data type, the bytes per token, the compressed or multi-head cache form and the mapping of ranks (§6.2, §6.3).</td></tr>
 <tr><td><b>Workload document</b></td><td>The document that states what arrives: generated clients, a trace with its header and records, or an agentic corpus, and what the content is. It is the experimental frame&rsquo;s generator (<span class="inv">SIM-19</span>, §8.6).</td></tr>
 <tr><td><b>Workload identity</b></td><td>The key under which a workload-dependent quantity, such as speculative acceptance or expert routing balance, is stored (<span class="inv">D8</span>).</td></tr>
 </tbody></table></div>
