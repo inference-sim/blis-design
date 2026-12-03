@@ -112,7 +112,7 @@
 <div class="pb" id="t-sglang-start">
 <h3 id="s12-6">12.6 A new engine</h3>
 <div class="row"><div class="k">Trigger</div><div class="v">A team needs an engine BLIS does not model (the reason <code>engine_unsupported</code>, §11.4), such as TRT-LLM.</div></div>
-<div class="row"><div class="k">Components</div><div class="v">A new directory <code>engines/&lt;engine&gt;</code>. <code>substrate/contracts</code>, <code>substrate/catalog</code> and <code>substrate/registry</code>, by addition only and naming no engine (<span class="inv">X2</span>). The simulator, to add one registration entry at its build site (<span class="inv">X30</span>). No other engine, and no branch on the engine kind in any component.</div></div>
+<div class="row"><div class="k">Components</div><div class="v">A new directory <code>engines/&lt;engine&gt;</code>. <code>substrate/contracts</code>, <code>substrate/catalog</code> and <code>substrate/registry</code>, by addition only and naming no engine (<span class="inv">X2</span>). The simulator, to register the engine kind at its one build site. No other engine.</div></div>
 <div class="row"><div class="k">Steps</div><div class="v"><ol>
 <li>Create the directory from <code>contracts/harness</code>: its checks and the <code>Upstream</code> record naming the upstream commit.</li>
 <li>Generate the surface list first, so the scope is known before porting starts.</li>

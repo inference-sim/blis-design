@@ -2,19 +2,7 @@
 <h2 id="s6"><span class="secno">6</span>The boundary between engines and the cost model</h2>
 
 <h3 id="s6-1">6.1 The rule</h3>
-<p>Only an engine module knows its upstream, so only it works out the engine&rsquo;s behaviour: defaults, backend choices, sharding, fusion, padding and graph-capture sizes. That work is lowering, and it lives only in engine modules (<span class="inv">X3</span>, <span class="inv">SUB-15</span>). The one exception, the choice a third-party transport library makes, is data keyed on the library (below). A <b>move</b> is one movement of KV. <code>engine.Transfer</code> is the engine&rsquo;s report of a move, and <code>plan.Transfer</code> is the cost model&rsquo;s input for it. The cost model receives three plain objects in physical units (bytes, tokens, ranks): a <code>PoolPlan</code>, a <code>StepShape</code>, and, for each move, an <code>engine.Transfer</code> whose <code>Move</code> field is a <code>plan.Transfer</code> stating the catalog device, the node and rack at each end, and the direction. The cost model never sees an engine&rsquo;s settings and never applies an engine&rsquo;s rules (<span class="inv">X2</span>, <span class="inv">SUB-6</span>). A lowering reads only the inputs listed below (<span class="inv">X3</span>).</p>
-<p><b>What a lowering reads.</b> A lowering is a function of these inputs and of nothing else:</p>
-<ol>
-<li>its engine, at the engine&rsquo;s pinned upstream commit;</li>
-<li>the pool&rsquo;s engine settings and environment variables, as that engine resolves them, including the entrypoint (offline or server) where the upstream reads it;</li>
-<li>the <a href="#appB">chip</a>: its compute-capability family, its device memory and its device name, where the upstream reads them;</li>
-<li>the <a href="#appB">interconnect</a> facts the upstream reads, such as the connectivity of the links inside a node and whether one device may read another&rsquo;s memory;</li>
-<li>the software versions the upstream compares, which the oracle&rsquo;s locked environment pins (<span class="inv">FID-2</span>): the versions of the GPU runtime and the tensor library, and whether a library is available;</li>
-<li>the <a href="#appB">architecture features</a> of the model&rsquo;s graph, and of its drafter&rsquo;s graph;</li>
-<li>the <a href="#appB">checkpoint identity</a> that the catalog&rsquo;s deriver records (<span class="inv">SUB-15</span>).</li>
-</ol>
-<p>The <b>architecture features</b> are the graph&rsquo;s dimensions, layer types and data types: numbers and structure. The <b>checkpoint identity</b> is the strings an upstream compares: the architecture class, the model type, the quantization metadata and, where an upstream reads it, the tokenizer identity. The two are kept apart. A lowering never reads a catalog model name or identifier. Equal graphs, equal checkpoint identity and an equal engine block give equal plans, whatever the catalog calls the model. Upstreams do compare checkpoint-identity strings, and some compare the model path in the engine block; such a comparison is allowed, and it is a first-class kind on the lint&rsquo;s allow-list: it cites the upstream code that makes it. Each read in the list that the upstream makes has a status in the engine&rsquo;s field list (<span class="inv">X9</span>).</p>
-<p><b>Mechanisms the lowering selects.</b> The engine&rsquo;s lowering selects the collective algorithm, and the cost model prices only the kernel that was chosen. A divisibility constraint, such as attention heads by tensor-parallel width, is the engine&rsquo;s rule and stays in the engine (<span class="inv">X2</span>). The bytes of a KV transfer follow the engine&rsquo;s own mapping of ranks.</p>
+<p>Only an engine module knows its upstream, so only it works out the engine&rsquo;s behaviour: defaults, backend choices, sharding, fusion, padding and graph-capture sizes. That work is lowering, and it lives only in engine modules (<span class="inv">X3</span>, <span class="inv">SUB-15</span>). The one exception, the choice a third-party transport library makes, is data keyed on the library (below). A <b>move</b> is one movement of KV. <code>engine.Transfer</code> is the engine&rsquo;s report of a move, and <code>plan.Transfer</code> is the cost model&rsquo;s input for it. The cost model receives three plain objects in physical units (bytes, tokens, ranks): a <code>PoolPlan</code>, a <code>StepShape</code>, and, for each move, an <code>engine.Transfer</code> whose <code>Move</code> field is a <code>plan.Transfer</code> stating the catalog device, the node and rack at each end, and the direction. The cost model never sees an engine&rsquo;s settings and never applies an engine&rsquo;s rules (<span class="inv">X2</span>, <span class="inv">SUB-6</span>).</p>
 <p><b>The forms a move takes.</b> A KV move is not always a plain copy over one link, so the <code>Move</code> also states its <b>form</b>, from the closed list below, and these fields of <code>plan.Transfer</code>:</p>
 <ul>
 <li>the memory at each end: GPU, host, or a named catalog storage device;</li>
@@ -111,9 +99,7 @@ type StepShape struct {
 <li><b>The engine combines pipeline stages.</b> With pipeline parallelism the engine emits one <code>StepShape</code> per stage. The cost model prices each stage alone. How stages overlap, and where bubbles occur, is the engine&rsquo;s batch-queue behaviour, so the engine combines the stage times and reports them to the simulator.</li>
 </ul>
 
-<p><b>Pools of different engine kinds.</b> A pool that prefills and a pool that decodes may be built by different engine kinds. The pairing is possible only if the two pools&rsquo; adopted facts agree under one engine-neutral predicate: the KV page of one is a multiple of the KV page of the other, and their KV groups have the same layout. The predicate is necessary and is not sufficient. Both engines must also declare the same connector protocol and the same wire layout of the KV they move: the KV data type, the bytes per token, whether the cache is the compressed (MLA) or the multi-head (MHA) form, and the mapping of ranks. The predicate and the declared layout are no engine&rsquo;s rule. When either fails, the pairing is refused, naming both pools. No pair of the registered engine kinds declares the same protocol and layout, so a pairing of two kinds is refused by name until one does.</p>
-
-<h3 id="s6-3">6.3 How an engine is built and adopted: three phases</h3>
+<h3 id="s6-3">6.3 How an engine is built: two phases</h3>
 <p>An engine cannot size its KV cache without the memory its weights, activations and buffers take, which is the cost model&rsquo;s arithmetic; the cost model cannot price a step without the engine&rsquo;s plan. <code>inference-sim</code> breaks the loop by giving the engine an <b>environment</b> when it builds it:</p>
 <pre><code>// substrate/contracts/engine: what an engine may ask of the substrate while it is built and run.
 type Environment interface {
@@ -132,64 +118,12 @@ func New(spec Spec, env Environment) (Engine, error)</code></pre>
 <p><i>Node moves.</i>  A pool may span several nodes, and each node&rsquo;s workers then move their own share of the KV at the same time. The engine states this with <code>Nodes</code>, a list of <code>plan.NodeMove</code>. Each entry is one node&rsquo;s move: the node and rack it starts from and the node and rack it lands on, numbered as above, for the move&rsquo;s tokens. The cost model finds each entry&rsquo;s bytes from the plan, as the KV of the ranks that sit on that node, prices each entry over its own path, and adds the results into one demand: a link that two entries use carries the sum of their bytes, and each node&rsquo;s NIC carries only its own. The entries run together, so the move&rsquo;s fixed latency is the largest of theirs. An entry that leaves and lands on the same node uses no NIC (<span class="inv">SUB-17</span>). When <code>Nodes</code> is empty, the move is the single <code>From</code> and <code>To</code>; otherwise they are the first entry, and the report is refused if they differ from it.</p>
 <p><i>Group sizes.</i> A hybrid model keeps several KV cache groups: a sliding-window group keeps only its window, a full-attention group keeps every token. A move may therefore carry a different token count for each group. The engine states it with <code>Groups</code>, a list of <code>plan.GroupMove</code>: the index of a KV group in the plan&rsquo;s <code>KVGroups</code>, and the tokens that group moves. The cost model rounds each group up to the pool&rsquo;s page size and sums the groups&rsquo; bytes. <code>Tokens</code> stays the largest count among the groups, and the report is refused if any group&rsquo;s count exceeds it. When <code>Groups</code> is empty, <code>Tokens</code> applies to every group.</p>
 <p>Both fields are additive and optional (<span class="inv">SUB-1</span>). An engine whose upstream moves bytes per node or per group states them, so that the host prices every move through <code>env.DemandFor</code> with no per-engine hook. The conformance suite covers a two-node pool and a two-group hybrid model (<span class="inv">SUB-17</span>).</p>
-<p>The simulator reads a built engine through two more declared interfaces, one for the plan and one for the facts the plan has no field for. Both are required: Adopt refuses an engine that lacks either, naming the interface. Both are parameter interfaces: the simulator reads them once, at initialisation, in the Adopt phase, and the engine and the simulator exchange only messages after it (§8.1).</p>
-<pre><code>// substrate/contracts/engine: what the simulator reads of a built engine. Both methods are pure.
-type Planned interface { Plan() PoolPlan }
-type Hosted  interface { HostFacts() HostFacts }
-
-// Every field is a stated value or an explicit absence (Optional); an unset field is refused.
-type HostFacts struct {
-    Admission Admission        // the request bound the engine enforces
-    Stream    Optional[Stream] // tokens held before streaming, and where that applies
-    Series    SeriesSet        // what the engine publishes to the router and the autoscaler
-    Roles     []Role           // the pool roles the engine serves, in a fixed order
-    Recorded  []Labelled       // engine-labelled values, recorded in the Result and never interpreted
-}
-type Admission struct {
-    MaxInput, MaxTotal Optional[Tokens]  // the input bound and the total bound
-    SpeculationReserve Optional[Tokens]  // tokens set aside for speculation
-    OverBound          Truncate | Refuse // what the engine does with a request over the bound
-    Layers             []Layer           // every layer that enforces it: frontend, tokenizer manager, scheduler
-}
-type Stream struct {
-    Interval   int                    // tokens held before streaming
-    Layer      Frontend | Scheduler   // where the engine applies it
-    PerRequest Ignore | Larger | Replace // how a per-request value combines with Interval; a closed list, so the simulator holds no engine rule
-}
-type SeriesSet struct {
-    Queued, Running, KVUsage Selector // each is a (series, label selector) pair
-    PageSize, BlockCount     Selector // where the page size and block count are published
-    KVEvents                 Optional[Format] // absent for an engine that publishes none
-}
-
-// Implemented by the simulator only; no engine can call it.
-type HostPricer interface { HostCosts(plan PoolPlan) (HostCosts, error) }
-type HostCosts struct {
-    PerRequest, PerToken Duration     // host time
-    Lands   Frontend | SchedulerPath | Overlapped // where the time falls
-    Workers struct{ Frontend, Tokenizer, Detokenizer int } // separate counts; a saturated frontend is a queue, not a fixed delay
-}</code></pre>
-<p><b>Who reads each host-side fact.</b> A fact has a typed field only where a named reader needs it. A fact that the simulator may not branch on is <b>record-only</b>, and it is kept as an engine-labelled value. A fact that only tells the simulator how an engine behaves is engine behaviour, and it lives in the engine (<span class="inv">X3</span>), not in the host facts.</p>
-<div class="tbl"><table><caption>Each host-side fact has one place where the engine states it and a named reader; the batch limits, queue order, preemption, prefix caching, long-prefill mechanism, data-parallel balancing and draft method are record-only.</caption><thead><tr><th>Fact</th><th>The engine states it in</th><th>Read by</th></tr></thead><tbody>
-<tr><td>Request bound: input, total, speculation reserve, truncate or refuse, enforcing layers</td><td>host facts, <code>Admission</code></td><td>the API frontend, for the layers before the engine; the engine, for a bound in its scheduler</td></tr>
-<tr><td>KV page, as a value or as absence for an engine with no pages</td><td>the plan</td><td>prompt canonicalisation; the router&rsquo;s block-size check (<span class="inv">SIM-22</span>); the <code>Result</code> record</td></tr>
-<tr><td>Batch limits</td><td>the plan, as physical quantities that the oracle compares</td><td>the <code>Result</code> record only</td></tr>
-<tr><td>Stream interval, its layer and its per-request rule</td><td>host facts, <code>Stream</code></td><td>the response stream, as a model parameter only; the definition of measured first-token time stays in the frame document (<a href="#s8-6">§8.6</a>)</td></tr>
-<tr><td>Speculation width</td><td>the plan</td><td>the acceptance lookup; the <code>Result</code> record</td></tr>
-<tr><td>Published series and their labels</td><td>host facts, <code>Series</code></td><td>the router and the autoscaler (<span class="inv">SIM-22</span>)</td></tr>
-<tr><td>Roles</td><td>host facts, <code>Roles</code></td><td>the cluster&rsquo;s P/D placement</td></tr>
-<tr><td>Host costs: time, where it lands, worker count</td><td>priced by the simulator through <code>HostPricer</code> from the plan&rsquo;s <code>HostPlan.CodeID</code></td><td>the API frontend</td></tr>
-<tr><td>Queue order, preemption, prefix caching, long-prefill mechanism, data-parallel balancing, draft method</td><td>host facts, <code>Recorded</code></td><td>the <code>Result</code> record only</td></tr>
-</tbody></table></div>
-<p>The <b>API frontend</b> is a model component of the host, one for each engine instance, which is one server with its own API-server processes, tokenizer and detokenizer workers, and queue. For vLLM data parallelism it is one for each server, fronting the data-parallel ranks of its group. It is parameterised by the engine&rsquo;s host facts: its admission rule, its stream interval and its host costs, whose worker counts are counts for one server (<a href="#s8-1">§8.1</a>). The frontend enforces the layers of <code>Admission</code> that run before a request reaches the engine, which are the frontend and the tokenizer manager. A bound enforced in the scheduler is engine behaviour: the engine refuses the request, as <span class="inv">SIM-7</span> states, and the frontend relays the refusal. The frontend holds no scheduler state. A saturated frontend is a queue in it. The code identity of <code>HostPlan</code> includes the tokenizer implementation. Tokenizing a request in the router is the router&rsquo;s own host cost, not the engine&rsquo;s.</p>
-<p>Construction then runs in two phases, and the simulator adopts the result in a third:</p>
+<p>Construction then runs in two phases:</p>
 <ol>
 <li><b>Plan.</b> The engine resolves its configuration and lowers the model into a partial <code>PoolPlan</code>, one whose KV budget is still empty. The partial plan carries the engine&rsquo;s own profiling step shape (in vLLM, the shape its memory profiling run uses; in SGLang, the shape behind its reserve formula) and the set of graphs it will capture. The engine states the resident weights and the buffers it chooses in the partial plan. <code>env.Memory</code> sums their bytes, and sizes the activations of the profiling shape and the graph pools. The profiling shape is engine policy; the cost model only sizes it. The engine then applies its upstream&rsquo;s budget rule and fills in <code>KVBudget</code>.</li>
 <li><b>Run.</b> Each step, the engine forms a <code>StepShape</code> and asks <code>env.Price</code> for its time.</li>
 </ol>
-<p>The third phase, <b>Adopt</b>, is a model-construction step, not a transition of a model component (<a href="#s8-1">§8.1</a>). It runs once for each engine, right after the engine is built (<span class="inv">SIM-21</span>). For the engines a scenario starts with, it runs before the first event, in the order the scenario declares its pools, never in map order. For an engine that an autoscaler adds, it runs at the instant the engine is added, and it reads the same facts as the engines already in its pool. The engines built for one pool and one chip variant state equal host facts; a difference is refused, naming the pool. The plan and the host facts are fixed for the engine&rsquo;s life, so a fact that can change during a run is a message the engine sends and is never a field of either. The simulator prices host costs through <code>HostPricer</code>, which the substrate answers from the plan&rsquo;s <code>HostPlan.CodeID</code>. A feature that only some engines have, such as a frontend setting, is an optional capability the engine declares; a request for it on an engine without it is refused by name.</p>
-<p><b>What the contract leaves open for a third engine.</b> A plan may come from a build artifact the engine loads, such as a compiled engine file, and the artifact&rsquo;s identity is part of the code identity. The KV page may be one token, or absent, as for a state-space or contiguous cache; a page is not a required positive field. A disaggregated deployment may be one engine kind with two roles, or two kinds (<a href="#s6-2">§6.2</a>). The acceptance lookup is keyed by the shape of the draft tree, or the profile gives acceptance per position and the engine applies its own verifier.</p>
-<p><code>inference-sim</code> implements <code>Environment</code> using the substrate&rsquo;s cost model and data loader. Engine tests use a small reference implementation in <code>contracts/conformance</code>, which prices from fixed test values. An <code>Environment</code> method is a pure function of its arguments and the loaded data. It keeps no state that an engine can observe, so two engines that call it in either order get the same answers, and caching its results never changes a result.</p>
+<p><code>inference-sim</code> implements <code>Environment</code> using the substrate&rsquo;s cost model and data loader. Engine tests use a small reference implementation in <code>contracts/conformance</code>, which prices from fixed test values.</p>
 
 <h3 id="s6-4">6.4 Step modes and engine differences the contract must allow</h3>
 <p>Each engine module records each setting and its default at its modelled commit (<a href="#s7-5">§7.5</a>). The table gives the kinds of difference the contract must allow, with each engine&rsquo;s behaviour as an example of the kind. It states nothing about a particular commit.</p>
