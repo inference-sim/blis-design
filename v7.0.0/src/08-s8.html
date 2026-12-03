@@ -58,7 +58,7 @@
 <li>the <b>phases</b>: warm-up, measured window and drain, each defined by a rule. The measured window is the stretch whose requests and tokens form every reported value. A request belongs to the window by its arrival time, and latency statistics are taken over those requests, including those that finish during the drain. Throughput counts tokens by their emission time within the window. The frame records both rules, and a source whose client uses another rule is simulated with its rule, which the point names;</li>
 <li>the <b>stop rule</b>: the end of the workload (every request it generates has a fate), a horizon (a simulated time at which the run stops), or whichever comes first. How many requests arrive is the workload&rsquo;s, never the frame&rsquo;s (<span class="inv">SIM-20</span>). The stop rule has no schema default: a frame document that states none is refused;</li>
 <li>the <b>acceptance conditions</b> under which the run counts for this frame, such as achieved concurrency within a tolerance of the target, and few enough requests unfinished at the horizon;</li>
-<li>the <b>metric definitions</b> (§8.7), including the goodput targets of each service-level class;</li>
+<li>the <b>metric definitions</b> (§8.7), including the goodput targets of each service-level class and the statistic of the decision objectives (<a href="#s15-1">§15.1</a>);</li>
 <li>the <b>replications</b> and the rule for their intervals (§8.8);</li>
 <li>the <b>observations</b>: what the run records beyond its reported values, such as router decisions and per-engine series, none of which changes what is simulated (<span class="inv">SIM-10</span>);</li>
 <li>the <b>data</b>: the catalog and the coefficient registry (<span class="inv">SIM-6</span>).</li>
