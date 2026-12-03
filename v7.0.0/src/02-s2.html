@@ -143,4 +143,3 @@
 </svg>
 <figcaption><b>Figure 2. The engine resolves its own behaviour and gives the cost model a fully resolved description of each step.</b> ① Once per pool, the engine module resolves its configuration, lowers the model, sizes its KV budget and sends the cost model a <code>PoolPlan</code> (§6.1). Each step: ② the scheduler forms a <code>StepShape</code> (§6.1); ③ the cost model prices it from the catalog and the coefficient registry and returns a time; ④ the engine reports the step done, with its metrics and KV events, and the simulator advances simulated time; ⑤ the simulator delivers the metrics and KV events to the router fork through the hosting contract. Not drawn: the engine asks the cost model for memory when it sizes its KV budget, and returns an <code>engine.Transfer</code> for each KV move (§6.2).</figcaption>
 </figure>
-
