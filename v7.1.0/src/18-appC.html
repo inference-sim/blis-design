@@ -123,7 +123,7 @@
 
 <h3 id="appC-v700">Changes from v7.0.0</h3>
 <ul>
-<li><b>A mid-run engine refusal is recorded.</b> When an engine meets a state its model refuses by name, its run ends and the simulation goes on without it; every request it holds, and every request that reaches it later, is dropped with the named cause; and the <code>Result</code> records the member, pool, simulated time, cause and number of requests dropped, so that a reader of the <code>Result</code> alone can tell the run from a normal one (<span class="inv">SIM-23</span>, extending <span class="inv">SIM-7</span>, <span class="inv">SIM-9</span> and <span class="inv">DEV-9</span>). The rule adds a record that conforming implementations can adopt without breaking, which is the reason for a minor version.</li>
+<li><b>A mid-run engine refusal is recorded.</b> When an engine meets a state its model refuses by name, its run ends and the simulation goes on without it; every request it holds, and every request that reaches it later, is dropped with the named cause; and the <code>Result</code> records the member, pool, simulated time, cause, requests held and requests dropped, so that a reader of the <code>Result</code> alone can tell the run from a normal one (<span class="inv">SIM-23</span>, extending <span class="inv">SIM-7</span>, <span class="inv">SIM-9</span> and <span class="inv">DEV-9</span>). The rule adds a record that conforming implementations can adopt without breaking, which is the reason for a minor version.</li>
 </ul>
 
 <h3 id="appC-v600">Changes from v6.0.0</h3>
