@@ -85,6 +85,7 @@
 
 <h4>Checking data at load</h4>
 <p>Whatever its source, the data is validated when it is loaded, by the same validators CI runs. That includes the checks <em>between</em> the catalog and the coefficient registry, for example that every chip a coefficient names exists in the catalog in use.</p>
+<p><b>The embedded copy is checked when it is built.</b> Data the user names, a path or an overlay, is read and checked at every start. The embedded copy is the same on every start of one binary, so it is checked once, when the snapshot beside it is written: the parsed data, written only from data that passed every check, together with the content hashes of the files it was written from. A start reads the embedded files and computes their hashes, as before, and takes the parsed data from the snapshot only when its hashes are those of the files read. Otherwise the start reads and checks the files. A stale snapshot therefore makes a start slower and never changes what a run reads; a test fails while the snapshot is not current, and another fails when the snapshot decodes to data other than what the full check returns. The <code>Result</code> records the same data source and hashes either way.</p>
 <p>Each run also reports which coefficient registry entries were selected (a lookup returned them), and which coefficient files were never loaded. The report covers every reader behind the <code>Environment</code>, including acceptance and routing profiles. The landing gate uses this report (<span class="inv">VAL-6</span>).</p>
 
 <h4>The ledger in a candidate</h4>
