@@ -140,7 +140,7 @@ in the sense of <a href="#s3-3">§3.3</a>: it is embedded in the release and may
 artifact can be judged before it lands.</p>
 
 <h3 id="s15-5">15.5 Commands</h3>
-<p>The simulator&rsquo;s commands <code>blis run</code> and <code>blis replay</code> are unchanged: they simulate. Two
+<p>The simulator&rsquo;s inference commands (<a href="#s5-4">§5.4</a>) are unchanged: <code>blis run</code> and <code>blis replay</code> simulate, and <code>blis estimate</code> answers from its reduced form (<a href="#s8-12">§8.12</a>). A stage is fitted to the values of one evaluator, and its artifact names it. A <code>Result</code> from another evaluator gets no calibrated output, and <code>blis front</code> refuses it. Two
 uses of the stages are added.</p>
 <ul>
 <li><b>Calibrated output.</b> When asked, the <code>Result</code> document carries, beside each simulated value, the
