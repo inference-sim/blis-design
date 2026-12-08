@@ -186,34 +186,36 @@ apart.</p>
 <h3 id="s15-7">15.7 Certified pairs</h3>
 <p>A grade says how good a stage is over many cases. An operator also asks, of one pair of points, whether the predicted
 relation can be relied on. The decision stage <b>certifies</b> some pairs for this. A certified pair, on one front, is
-one whose predicted relation (one point dominates, the other dominates, or neither does) stands further from changing
-than all but a share &alpha; of the separating errors seen in training. Certification is of pairs. From the certified pairs
+one whose predicted relation (one point dominates, the other dominates, or neither does) stands further from changing,
+objective by objective, than all but a share &alpha; of the separating errors seen in training. Certification is of pairs. From the certified pairs
 the stage also gives each point a status on a front (below).</p>
 <p>The rule uses these quantities, all on one front, in oriented log units, with <i>e</i> = log(1&nbsp;+&nbsp;&epsilon;).</p>
 <ul>
 <li>The <b>predicted differences</b> of an ordered pair (<i>p</i>, <i>q</i>) are, for each objective of the front, the
 simulator&rsquo;s prediction for <i>p</i> less its prediction for <i>q</i>. The simulator predicts <i>p</i> to dominate
 <i>q</i> when every predicted difference is above <i>e</i>.</li>
-<li>The <b>margin</b> of an ordered pair says how far the predicted differences stand beyond the tolerance. When
-<i>p</i> is predicted to dominate <i>q</i>, it is the smallest of the amounts by which the differences exceed <i>e</i>.
-Otherwise it is the largest of the amounts by which they fall short of <i>e</i>. It is the size of the shift, applied to
-every difference together, that would change the predicted relation of that ordering. A pair has two orderings, and the
-<b>pair&rsquo;s margin</b> is the smaller of their two margins.</li>
-<li>The <b>separating error</b> of a pair is the largest, over the objectives of the front, of the absolute difference
-between the two points&rsquo; errors, where a point&rsquo;s error on an objective is its predicted value less its
-measured value. A shared error cancels in it (<a href="#s15-1">§15.1</a>).</li>
-<li>An <b>eligible training pair</b> is a training pair (<a href="#s15-4">§15.4</a>) of one case whose two points the
-simulator answered on the front, with different configurations at the same concurrency, of which one measurably
-dominates the other: by its measured values it is better on every objective of the front by more than the tolerance.</li>
+<li>The <b>margin</b> of an ordered pair on an objective is how far its predicted difference stands above the tolerance, <i>d</i> &minus; <i>e</i>: positive when
+<i>p</i> is predicted to beat <i>q</i> by more than the tolerance on that objective, negative when it is not. The predicted relation of the ordering changes only if the
+errors move some margin across zero, and which margins must move depends on the relation: to undo a dominance, one objective&rsquo;s margin must reach zero; to create it, every
+objective&rsquo;s must.</li>
+<li>The <b>separating error</b> of a pair on an objective is the absolute difference between the two points&rsquo; errors on it, where a point&rsquo;s error is its predicted value less its
+measured value. A shared error cancels in it (<a href="#s15-1">§15.1</a>). The paper&rsquo;s separating-error theorem is stated objective by objective: the predicted relation of a pair is
+the measured one when, on every objective, the separating error is below the margin.</li>
+<li>A <b>training pair for the bound</b> is a training pair (<a href="#s15-4">§15.4</a>) of one case whose two points the
+simulator answered on the front and measurement has on it, with different configurations at the same concurrency. It need not have a measured winner. The bound serves every pair the rule
+can certify, and choosing pairs by their measured relation chooses the pairs in which a point&rsquo;s error was large: a point measured far below its siblings is dominated by every one of them and
+enters every one of their pairs.</li>
+<li>The <b>workload regime</b> of a pair is fixed-length when both points state the input and output lengths of their workload, and other when either does not (a replayed trace or an agentic
+workload). The separating errors of the two differ by an order of magnitude, so a pool of them sets every bound by the worse.</li>
 </ul>
-<p><b>The bound.</b> For each front, the bound is the (1&nbsp;&minus;&nbsp;&alpha;) quantile of the separating errors of
-the eligible training pairs of all training cases, taken as the smallest value in the sample at or above the quantile.
-A front with fewer than a minimum number of eligible training pairs has no bound and certifies nothing. The bound uses
-training pairs only (<span class="inv">DEC-2</span>) and nothing of the case being asked about.</p>
-<p><b>The rule.</b> A pair is certified on a front when the front has a bound and the pair&rsquo;s margin exceeds the
-bound, strictly. When a member of the pair is an estimated point (<a href="#s15-2">§15.2</a>), the margin must also exceed
-that member&rsquo;s <b>estimate error</b> &eta;, the error of the estimate against the detailed simulator on that point,
-which the caller supplies, added to the bound; a pair with an estimated point and no &eta; is not certified. Because the
+<p><b>The bounds.</b> For each front and regime, each objective of the front has its own bound: the (1&nbsp;&minus;&nbsp;<i>g</i>) quantile of that objective&rsquo;s separating errors over
+the regime&rsquo;s training pairs, taken as the smallest value in the sample at or above the quantile. One level <i>g</i> serves all the objectives of the front. It is the largest of 41 evenly spaced levels
+from &alpha; down to &alpha; over the number of objectives for which at most a share &alpha; of the training pairs has a separating error above its bound on some objective. A front and regime with fewer than a minimum number of training pairs has no bounds
+and certifies nothing. The bounds use training pairs only (<span class="inv">DEC-2</span>) and nothing of the case being asked about.</p>
+<p><b>The rule.</b> An ordering of a pair is certified dominating when, on every objective, its margin exceeds that objective&rsquo;s bound, strictly. It is certified non-dominating when, on some objective,
+the shortfall <i>e</i> &minus; <i>d</i> exceeds that objective&rsquo;s bound. A pair is certified on a front when its regime has bounds and one ordering is certified dominating, or both are certified non-dominating.
+When a member of the pair is an estimated point (<a href="#s15-2">§15.2</a>), each objective&rsquo;s bound is raised by that member&rsquo;s <b>estimate error</b> &eta; on the objective, the error of the estimate against the detailed
+simulator on that point, which the caller supplies; a pair with an estimated point and no &eta; is not certified. Because the
 estimate&rsquo;s error is at most &eta;, an estimated member&rsquo;s value lies within &eta; of the simulator&rsquo;s, so
 a margin above the bound plus &eta; implies a margin above the bound on the simulator&rsquo;s values.</p>
 <p><b>Point status.</b> From the certified pairs, each point has one of three statuses on a front. It is <b>certified
@@ -223,11 +225,10 @@ that is open only because a pair has an estimated member is the one a run of the
 <p><b>The band.</b> The set of points that the estimate cannot tell off the front, found by running the estimate on every point
 and the detailed simulator on the points within the band theorem&rsquo;s width of the estimate&rsquo;s front, is
 computed from the band theorem alone. It uses no fitted artifact and does not run the decision stage.</p>
-<p>&alpha; is a target, not a guarantee. The eligible pairs are the training pairs with a measured winner, a new case
-may differ from them, and the bound is a quantile of a sample. The artifact therefore records &alpha;, the minimum,
-and each front&rsquo;s bound with the number of pairs behind it, and reports with them how often the certified pairs
-were right on pairs held out of the bound&rsquo;s fit: the share of certified pairs with a measured winner whose
-predicted relation is the measured one.</p>
+<p>&alpha; is a target, not a guarantee. The training pairs share points, so they are not independent draws, a new case may differ from them, and each bound is a quantile of a sample.
+The artifact therefore records &alpha;, the minimum, and each front&rsquo;s bounds by regime with the number of pairs behind them, and reports with them how often the certified pairs
+were right on pairs held out of the bounds&rsquo; fit: of the pairs of held-out model&ndash;chip groups, the share certified, and of those, the share whose predicted relation is not the measured one, with a Wilson 95 percent interval. A
+regime with too few pairs to bound certifies nothing, and a grade says so.</p>
 
 <h3 id="s15-8">15.8 Invariants</h3>
 <ul class="invlist">
@@ -275,17 +276,17 @@ lower than the replaced artifact&rsquo;s by more than 0.02.</span><span class="e
 <code>--check</code> and the validators; the dashboard&rsquo;s test that it grades with the artifact&rsquo;s
 &epsilon;; the landing gate (<span class="inv">VAL-6</span>), extended to artifacts, with a test that a <code>Result</code> or an artifact whose statistic differs from the frame&rsquo;s is refused by <code>blis front</code>, and that a case that varies only a router setting is reported in class (b), not marked extrapolated, and carries the simulator&rsquo;s verdict beside the stage&rsquo;s for each pair that differs only in that setting, with disagreements marked, takes the simulator&rsquo;s front and order when it varies nothing else but load, that a case that varies only an instance count that training did not vary is marked extrapolated, and that neither is refused; and that a candidate 0.03 below the
 replaced artifact on either grade is refused and one 0.01 below is accepted.</span></li>
-<li><span class="inv">DEC-6</span> <span class="stmt">A pair is certified on a front only when the front has a bound
-and the pair&rsquo;s margin exceeds the bound strictly. A front&rsquo;s bound
-is the (1&nbsp;&minus;&nbsp;&alpha;) quantile of the separating errors of its eligible training pairs, and there is none
-when they number fewer than the minimum, so that nothing is certified on the front. A pair with an estimated point is
-certified only when the caller supplies that point&rsquo;s estimate error &eta; and the margin exceeds the bound plus
-&eta;; without &eta; it is not certified. Each point has the status certified on, certified off or open, read from the
-certified pairs alone, and the band of points that cannot be told off the front by the estimate is computed with no fitted artifact. The artifact records &alpha;, the minimum, each bound and the pairs behind it, and the share of
-certified pairs that were right on pairs held out of the bound&rsquo;s fit.</span><span class="enf"><b>Checked
-by:</b> tests that a front with fewer eligible pairs than the minimum certifies nothing, that a pair whose margin equals
-the bound is not certified, that a pair with an estimated point is not certified without &eta;, is certified when its margin exceeds the bound plus &eta; and is not when it equals it, that an estimated pair
-whose margin is above the bound but not above the bound plus &eta; stays open, and that a bound is unchanged by a
+<li><span class="inv">DEC-6</span> <span class="stmt">An ordering of a pair is certified dominating on a front only when, on every objective of the
+front, its margin exceeds that objective&rsquo;s bound strictly, and certified non-dominating only when, on some objective, its shortfall exceeds that objective&rsquo;s bound strictly. The bounds are those
+of the pair&rsquo;s workload regime: for each objective, a quantile of its separating errors over the training pairs of the regime (every pair of one case with different configurations at one concurrency, whatever its measured relation), at one level
+for the objectives of the front, chosen so that at most a share &alpha; of those pairs exceeds a bound on some objective. A regime with fewer training pairs than the minimum has no bounds, so that nothing of
+it is certified. A pair with an estimated point is
+certified only when the caller supplies that point&rsquo;s estimate error &eta; and each margin exceeds its bound plus &eta;;
+without &eta; it is not certified. Each point has the status certified on, certified off or open, read from the
+certified pairs alone, and the band of points that cannot be told off the front by the estimate is computed with no fitted artifact. The artifact records &alpha;, the minimum, each bound and the pairs behind it, and, on pairs of held-out model&ndash;chip groups, the share certified and the share of the certified whose predicted relation is not the measured one.</span><span class="enf"><b>Checked
+by:</b> tests that a regime with fewer training pairs than the minimum certifies nothing, that a bound is as small as its own objective&rsquo;s error and not the front&rsquo;s largest, that dominance needs every objective to clear its bound and non-dominance one,
+that every certified pair has the true relation when the separating errors are within the bounds, that a margin equal to a bound is not certified, that a pair is judged by its own regime, that a pair with an estimated point is not certified without &eta;, is certified when each margin exceeds its bound plus &eta; and is not when it equals it, that an estimated pair
+whose margins are above the bounds but not above the bounds plus &eta; stays open, and that a bound is unchanged by a
 held-out unit added to the writer&rsquo;s input (the role check of <span class="inv">DEC-2</span>); the
 writer&rsquo;s <code>--check</code>.</span></li>
 </ul>
