@@ -24,7 +24,7 @@
 <tr><td><code>X17</code></td><td>changed</td><td><span class="inv">X17</span></td><td>Adds review by a maintainer with write access and no CODEOWNERS.</td></tr>
 <tr><td><code>X20</code></td><td>changed</td><td><span class="inv">X20</span></td><td>The commit-policy check is maintainer practice.</td></tr>
 <tr><td><code>X21</code></td><td>changed</td><td><span class="inv">X21</span></td><td>NOTICE is kept in inference-sim for code derived from vLLM and SGLang.</td></tr>
-<tr><td><code>X22</code></td><td>changed</td><td><span class="inv">X22</span></td><td>Verdicts naming a tree hash leave; branch protection dismisses stale approvals; the item counts and exit-code lint stay.</td></tr>
+<tr><td><code>X22</code></td><td>changed</td><td><span class="inv">X22</span></td><td>Verdicts naming a tree hash leave; branch protection dismisses stale approvals; the item counts and exit-code lint stay; a repository may use a merge queue, which runs the required checks again on the tree that merges.</td></tr>
 <tr><td><code>X23</code></td><td>changed</td><td><span class="inv">X23</span></td><td>Versions are stated for components of inference-sim; upstream commits replace releases.</td></tr>
 <tr><td><code>X24</code></td><td>changed</td><td><span class="inv">X24</span></td><td>The nightly reopening job leaves; the rule is maintainer practice.</td></tr>
 <tr><td><code>X25</code></td><td>changed</td><td><span class="inv">X25</span></td><td>Clean-container check stays; the quarantine list is maintainer practice.</td></tr>
@@ -121,9 +121,14 @@
 </tbody></table></div>
 <p>Rules with no v1.0.0 identifier: <span class="inv">COV-13</span>, <span class="inv">D9</span>, <span class="inv">D10</span>, <span class="inv">D11</span>, <span class="inv">DEV-14</span>, <span class="inv">FID-14</span>, <span class="inv">T-D5</span>, <span class="inv">T-M4</span>, <span class="inv">T-M5</span>, <span class="inv">T-N3</span>, the calibration and decision rules <span class="inv">DEC-1</span> to <span class="inv">DEC-6</span> (§15.8), the step-composition rules <span class="inv">VAL-12</span> to <span class="inv">VAL-16</span> (§9.5), the input rules <span class="inv">SIM-19</span> and <span class="inv">SIM-20</span> (§5.4), and the engine-boundary rules <span class="inv">SIM-21</span> and <span class="inv">SIM-22</span> (§5.4) and <span class="inv">X30</span> (§4.1), and the engine-rules rule <span class="inv">SIM-31</span> (§5.4).</p>
 
-<h3 id="appC-v700">Changes from v7.0.0</h3>
+<h3 id="appC-v710">Changes from v7.1.0</h3>
 <ul>
 <li><b>The simulator publishes its engine rules.</b> The field list states how to write each field, and <code>blis run --check</code> and <code>blis replay --check</code> apply every start-up rule without simulating (<span class="inv">SIM-31</span>). Applications write scenarios from the field list and validate them with <code>--check</code>, and keep no copy of the rules (Table 1, <a href="#s5-5">§5.5</a>). An application that keeps its own copy of the rules no longer conforms, so the version is MAJOR.</li>
+</ul>
+
+<h3 id="appC-v700">Changes from v7.0.0</h3>
+<ul>
+<li><b>A repository may use a merge queue.</b> It then runs every required check again on the queue commit, the tree that merges, and merges with the repository&rsquo;s own merge method; adding a pull request to the queue is the merge step of a standing authorization (<span class="inv">X22</span>, <a href="#s13-7">§13.7</a>).</li>
 </ul>
 
 <h3 id="appC-v600">Changes from v6.0.0</h3>

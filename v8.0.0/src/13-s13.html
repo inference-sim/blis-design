@@ -87,7 +87,7 @@
 </tbody></table></div>
 <p><b>Standing authorization.</b> A maintainer with write access may record, in a release plan, a standing authorization: a list of steps an agent may perform with the maintainer&rsquo;s credentials, and the condition for each. The maintainer decides once, when the plan merges; the agent then performs each listed step when its condition holds, and records what it did on the pull request or issue. The conditions are at least these:</p>
 <ul>
-<li>a merge needs every required check to pass on the head being merged, and a review by a different agent or a person that finds no blocker or major issue;</li>
+<li>a merge needs every required check to pass on the head being merged, and a review by a different agent or a person that finds no blocker or major issue; in a repository with a merge queue, adding a pull request to the queue is this step, and the queue merges it only when the required checks pass again on the queue commit (<span class="inv">X22</span>);</li>
 <li>a release follows <span class="inv">LIF-3</span> exactly, from a commit where every required check passed;</li>
 <li>a job that holds the partition secret is dispatched, never read; a partition version is written only with the cut-points the release plan states, and keeps the secret;</li>
 <li>a repository setting, transfer or archive is the one the release plan names.</li>

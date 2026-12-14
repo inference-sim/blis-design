@@ -33,6 +33,7 @@ The versions:
 - [`v5.0.0/`](v5.0.0/index.html) is frozen in the same way.
 - [`v6.0.0/`](v6.0.0/index.html) is frozen in the same way.
 - [`v7.0.0/`](v7.0.0/index.html) is frozen in the same way.
+- [`v7.1.0/`](v7.1.0/index.html) is frozen in the same way.
 - [`v8.0.0/`](v8.0.0/index.html) is the latest. It is built from the sources in `v8.0.0/src/`. Its full design is
   [`v8.0.0/blis-target-design.html`](v8.0.0/blis-target-design.html).
 
