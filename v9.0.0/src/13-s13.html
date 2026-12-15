@@ -24,7 +24,7 @@
 </figure>
 
 <h3 id="s13-1">13.1 The invariant registry</h3>
-<p>Every invariant in this document has a record in <code>substrate/contracts/invariants/</code>, keyed by its identifier. The record holds the rule&rsquo;s scope, checks and status, and any number the rule leaves to the registry; the rule&rsquo;s text stays in this design (<span class="inv">X31</span>):</p>
+<p>Every invariant in this document has a record in <code>substrate/contracts/invariants/</code>, keyed by its identifier. The record holds the rule&rsquo;s scope, checks and status, and any number or list the rule leaves to the registry; the rule&rsquo;s text stays in this design (<span class="inv">X31</span>):</p>
 <pre><code>- id: SUB-6
   scope: [substrate/kernel]
   checks:
@@ -36,7 +36,7 @@
 <p>A check on this document fails when a rule defined in the text is missing from Appendix A, or when the index lists a rule the text does not define.</p>
 
 <h3 id="s13-2">13.2 Agent guidance</h3>
-<p><b>What a repository&rsquo;s <code>AGENTS.md</code> holds.</b> In this order it holds: what the repository is and owns, and what it must never hold (Table 1, <a href="#s2-2">§2.2</a>); the version of this design the repository follows, and the rules that apply to a change here, each by its identifier with a link to it in that version (<span class="inv">X31</span>); the commands that build, test and run every check, as CI runs them; what a change must also update (the <code>README.md</code>, a generated copy, the invariant registry record); and where to look next. It states no other version, and no count or list of supported features, and states the rules a check cannot decide rather than those it enforces.</p>
+<p><b>What a repository&rsquo;s <code>AGENTS.md</code> holds.</b> In this order it holds: what the repository is and owns, and what it must never hold (Table 1, <a href="#s2-2">§2.2</a>); a link to the version of this design the repository follows, generated from the file that names it, and the rules that apply to a change here, each by its identifier with a link to its section in that version (<span class="inv">X31</span>); the commands that build, test and run every check, as CI runs them; what a change must also update (the <code>README.md</code>, a generated file, the invariant registry record); and where to look next. It states no other version, and no count or list of supported features, and lists the rules a check cannot decide rather than those it enforces.</p>
 <p><b>Review questions.</b> A rule that depends on judgement may carry a <b>review question</b> with a trigger: the paths it concerns, or a description of the change, such as &ldquo;a floating-point reduction is added&rdquo;. Maintainer practice: the reviewer, a person or an agent a maintainer asks, applies each question whose trigger matches the change and records yes or no, with a reason and the files and lines that support it. A question is guidance for that review and never a check: no job runs, fails or waits on it.</p>
 
 <h3 id="s13-3">13.3 On every pull request</h3>
