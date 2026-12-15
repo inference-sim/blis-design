@@ -12,12 +12,17 @@ import sys
 
 
 def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+    done = subprocess.run(["git", *args], capture_output=True, text=True)
+    if done.returncode != 0:
+        sys.exit(f"git {' '.join(args)}: {done.stderr.strip()}")
+    return done.stdout
 
 
 def changed(base):
     published = json.loads(git("show", f"{base}:versions.json"))["versions"]
-    folders = [v["path"].rstrip("/") + "/" for v in published]
+    folders = [v["path"].strip("/") + "/" for v in published if v["path"].strip("/")]
+    if not folders:
+        return []
     return [p for p in git("diff", "--name-only", base, "--", *folders).splitlines() if p]
 
 

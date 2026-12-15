@@ -107,14 +107,15 @@ jobs:
     uses: inference-sim/blis-design/.github/workflows/x31.yml@<commit>
     with:
       version-file: <file that names the design version, such as 9.0.0>
-      mode: pull_request   # or nightly, with permissions: issues: write
+      mode: pull_request   # or nightly, with permissions: contents: read, issues: write
 ```
 
+- `mode` is `pull_request` or `nightly`; any other value fails the run.
 - `pull_request` fails when a link to the design names a version other than the version file's, when a link whose text
   is a rule identifier does not go to the section that contains the rule, or when a paragraph that cites a rule repeats
   a sentence of that rule's statement.
 - `nightly` opens or updates one issue, "Move to design version X.Y.Z", when a newer version is published. It never
-  fails.
+  fails; a problem it meets, such as a version file that names an unpublished version, is a warning on the run.
 - `design-ref` (default `main`) is the blis-design commit or branch the design and the checks are read from.
 
 To run the checks by hand, from the repository's root:

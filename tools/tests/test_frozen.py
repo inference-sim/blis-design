@@ -41,6 +41,24 @@ class TestFrozen(unittest.TestCase):
         done = frozen(edit)
         self.assertEqual(done.returncode, 0, done.stdout)
 
+    def test_a_base_that_publishes_nothing_refuses_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp)
+            (repo / "versions.json").write_text(json.dumps({"latest": "", "versions": []}))
+            git(repo, "init", "-q")
+            git(repo, "add", ".")
+            git(repo, "commit", "-q", "-m", "base")
+            (repo / "README.md").write_text("readme\n")
+            git(repo, "add", ".")
+            done = subprocess.run([sys.executable, "-I", str(TOOLS / "frozen.py"), "HEAD"],
+                                  cwd=repo, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_a_deleted_published_file_fails(self):
+        done = frozen(lambda repo: (repo / "v1.0.0/index.html").unlink())
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("v1.0.0/index.html", done.stdout)
+
     def test_a_change_to_a_published_source_fails(self):
         done = frozen(lambda repo: (repo / "v1.0.0/src/01.html").write_text("changed\n"))
         self.assertEqual(done.returncode, 1)
