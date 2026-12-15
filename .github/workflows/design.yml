@@ -21,6 +21,12 @@ jobs:
         with:
           node-version: "22"   # the picker and redirect tests run their scripts under Node
 
+      - name: Published versions are unchanged
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 -I tools/frozen.py "origin/$BASE_REF"
+
       - name: Tests
         run: python3 -m unittest discover -s tools/tests -v
 

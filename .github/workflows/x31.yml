@@ -1,0 +1,72 @@
+name: x31
+
+# Rule X31's checks, called by other repositories (README, "Checks for other repositories").
+#
+# Inputs:
+#   version-file  the caller's file that names the design version it follows (required).
+#   mode          pull_request: fail on a wrong rule link or a copied rule statement.
+#                 nightly: open or update one issue when a newer design version is published; never fails.
+#   design-ref    the blis-design commit or branch to read the design and the checks from (default main).
+#
+# nightly needs `issues: write` in the caller.
+
+on:
+  workflow_call:
+    inputs:
+      version-file:
+        type: string
+        required: true
+      mode:
+        type: string
+        default: pull_request
+      design-ref:
+        type: string
+        default: main
+
+jobs:
+  x31:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+        with:
+          repository: inference-sim/blis-design
+          ref: ${{ inputs.design-ref }}
+          path: .blis-design
+
+      - name: Rule links and copied statements
+        if: inputs.mode == 'pull_request'
+        env:
+          VERSION_FILE: ${{ inputs.version-file }}
+        run: |
+          status=0
+          for check in links copies; do
+            echo "== $check"
+            python3 -I .blis-design/tools/x31.py "$check" --design .blis-design --version-file "$VERSION_FILE" || status=1
+          done
+          exit $status
+
+      - name: Open or update the issue for a newer design version
+        if: inputs.mode == 'nightly'
+        env:
+          VERSION_FILE: ${{ inputs.version-file }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out="$(python3 -I .blis-design/tools/x31.py latest --design .blis-design --version-file "$VERSION_FILE")"
+          echo "$out"
+          case "$out" in
+            "newer "*) latest="${out#newer }" ;;
+            *) exit 0 ;;
+          esac
+          title="Move to design version $latest"
+          body="Design version $latest is published (https://inference-sim.github.io/blis-design/v$latest/). Move \`$VERSION_FILE\` to it in one pull request that also brings this repository into line with what changed (X31)."
+          if ! number="$(gh issue list --state open --search 'in:title "Move to design version"' --json number --jq '.[0].number // empty')"; then
+            echo "::warning::could not list issues; the issue for design version $latest is not updated"
+          elif [ -n "$number" ]; then
+            if ! gh issue edit "$number" --title "$title" --body "$body"; then
+              echo "::warning::could not update issue #$number for design version $latest"
+            fi
+          elif ! gh issue create --title "$title" --body "$body"; then
+            echo "::warning::could not open the issue for design version $latest"
+          fi
