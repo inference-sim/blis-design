@@ -113,8 +113,10 @@ def rules(html):
 
 
 def tracked_files():
-    out = subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True, check=True).stdout
-    return [p for p in out.split("\0") if p]
+    done = subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True)
+    if done.returncode != 0:
+        raise UsageError(f"git ls-files: {done.stderr.strip()}")
+    return [p for p in done.stdout.split("\0") if p]
 
 
 def read_texts(paths, named):

@@ -36,9 +36,14 @@ jobs:
             *) echo "::error::mode must be pull_request or nightly, not '$MODE'"; exit 1 ;;
           esac
 
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+      # In nightly mode a failed checkout is a warning in the next step, never a failed run.
+      - id: caller
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+        continue-on-error: ${{ inputs.mode == 'nightly' }}
 
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+      - id: design
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+        continue-on-error: ${{ inputs.mode == 'nightly' }}
         with:
           repository: inference-sim/blis-design
           ref: ${{ inputs.design-ref }}
@@ -61,7 +66,12 @@ jobs:
         env:
           VERSION_FILE: ${{ inputs.version-file }}
           GH_TOKEN: ${{ github.token }}
+          CHECKOUTS: ${{ steps.caller.outcome }} ${{ steps.design.outcome }}
         run: |
+          if [ "$CHECKOUTS" != "success success" ]; then
+            echo "::warning::a checkout failed ($CHECKOUTS); the design version is not checked"
+            exit 0
+          fi
           out="$(python3 -I .blis-design/tools/x31.py latest --design .blis-design --version-file "$VERSION_FILE")"
           echo "$out"
           case "$out" in

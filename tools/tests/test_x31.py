@@ -192,6 +192,14 @@ class TestVersions(unittest.TestCase):
         self.assertEqual(done.returncode, 2, done.stdout)
         self.assertIn("no files", done.stdout)
 
+    def test_outside_a_git_repository_is_a_usage_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Fixture(tmp, {"AGENTS.md": "x\n"})
+            subprocess.run(["rm", "-rf", str(f.repo / ".git")], check=True)
+            done = f.run("copies")
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn("git ls-files", done.stdout)
+
     def test_a_page_with_too_few_rules_is_a_usage_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             f = Fixture(tmp, {"AGENTS.md": "x\n"})
