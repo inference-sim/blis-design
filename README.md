@@ -67,7 +67,8 @@ The sources of a version are in its `src/` folder:
 - A file or folder whose name starts with an underscore is a working note. The build ignores it.
 
 Edit a source, run the build, and commit the sources and the built pages together. CI rebuilds with `--check` and
-fails on any difference. It also runs the tests, `check.py` and `standcheck.py`, and a scan for private names. The
+fails on any difference. It refuses a change to the folder of any version that `versions.json` on the base branch
+already lists (`tools/frozen.py`). It also runs the tests, `check.py` and `standcheck.py`, and a scan for private names. The
 JavaScript tests for the version picker and the redirects need Node. They are skipped on a machine without it, and CI
 installs it.
 
@@ -94,3 +95,34 @@ version is wrong, publish the next one. Each release plan names the design versi
 3. Add one line to `versions.json` and, if it is the newest, set `latest`. Then run `python3 -I tools/build.py --landing`.
 4. Add the version to the workflow's build and check steps in `.github/workflows/design.yml`.
 5. Open a pull request. After it merges, tag the merge commit `vX.Y.Z` (signed, annotated) and create the release.
+
+## Checks for other repositories
+
+Rule X31's checks are `tools/x31.py`, which a repository runs through the reusable workflow
+`.github/workflows/x31.yml`:
+
+```yaml
+jobs:
+  design-refs:
+    uses: inference-sim/blis-design/.github/workflows/x31.yml@<commit>
+    with:
+      version-file: <file that names the design version, such as 9.0.0>
+      design-ref: <the same commit>   # the checks and the design are read at this commit
+      mode: pull_request   # or nightly, with permissions: contents: read, issues: write
+```
+
+- `mode` is `pull_request` or `nightly`; any other value fails the run.
+- `pull_request` fails when a link to the design names a version other than the version file's, when a link whose text
+  is a rule identifier does not go to the section that contains the rule, or when a paragraph that cites a rule repeats
+  a sentence of that rule's statement.
+- `nightly` opens or updates one issue, "Move to design version X.Y.Z", when a newer version is published. It never
+  fails; a problem it meets, such as a version file that names an unpublished version, is a warning on the run.
+- `design-ref` (default `main`) is the blis-design commit or branch the design and the checks are read from.
+
+To run the checks by hand, from the repository's root:
+
+```
+python3 -I <blis-design>/tools/x31.py links  --design <blis-design> --version-file <file>
+python3 -I <blis-design>/tools/x31.py copies --design <blis-design> --version-file <file>
+python3 -I <blis-design>/tools/x31.py latest --design <blis-design> --version-file <file>
+```

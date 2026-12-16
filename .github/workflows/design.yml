@@ -21,6 +21,11 @@ jobs:
         with:
           node-version: "22"   # the picker and redirect tests run their scripts under Node
 
+      - name: Published versions are unchanged
+        if: github.event_name == 'pull_request'
+        # The merge commit's first parent is the base it was built on, even on a re-run after main moved.
+        run: python3 -I tools/frozen.py HEAD^1
+
       - name: Tests
         run: python3 -m unittest discover -s tools/tests -v
 
