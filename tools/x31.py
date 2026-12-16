@@ -10,9 +10,10 @@
 <path> ...      files to scan; default: every file git tracks in the current directory. Files
                 that are not UTF-8 text are skipped and counted.
 
-links   fails when a link to the design names a version other than the version file's, or when
+links   fails when a link to the design names a version other than the version file's, when
         a link whose text is a rule identifier does not go to the rule's section of
-        v<version>/blis-target-design.html.
+        v<version>/blis-target-design.html, or when such a link names a rule that version does not
+        define. Inline, reference-style and HTML links are read.
 copies  fails when a paragraph that cites a rule's identifier repeats a sentence of that rule's
         statement (compared without markup, case or punctuation; statement sentences under
         MIN_WORDS words are ignored). A paragraph ends at a blank line or a list item. A rule's
@@ -27,6 +28,7 @@ or nothing to scan.
 """
 import argparse
 import bisect
+import html as htmllib
 import json
 import pathlib
 import re
@@ -43,6 +45,7 @@ HEADING = re.compile(r'<h[234]\b[^>]*\bid="([^"]+)"')
 STMT_OPEN = '<span class="stmt">'
 URL = re.escape(SITE) + r"[^\s)\"'<>\]]*"
 MD_LINK = re.compile(r"\[([^\]]+)\]\((" + URL + r")(?:\s+\"[^\"]*\")?\)")
+REF_LINK = re.compile(r"^\s*\[([^\]]+)\]:\s*<?(" + URL + r")>?", re.M)
 HTML_LINK = re.compile(r"<a\s[^>]*href=[\"'](" + URL + r")[\"'][^>]*>(.*?)</a>", re.S)
 BARE_LINK = re.compile(URL)
 VERSIONED = re.compile(re.escape(SITE) + r"v(\d+\.\d+\.\d+)(?:/([^#\s]*))?(?:#(\S*))?$")
@@ -86,11 +89,8 @@ def span_text(html, start):
 
 def plain(text):
     """Text without markup. A tag never spans lines, so code with < and > keeps its text."""
-    text = re.sub(r"<[^<>\n]+>", "", text)
-    for entity, char in (("&rsquo;", "'"), ("&lsquo;", "'"), ("&ldquo;", '"'), ("&rdquo;", '"'),
-                         ("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&nbsp;", " ")):
-        text = text.replace(entity, char)
-    return text
+    text = htmllib.unescape(re.sub(r"<[^<>\n]+>", "", text))
+    return text.replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
 
 
 def rules(html):
@@ -142,13 +142,18 @@ def check_links(texts, version, known):
     findings = []
     for path, text in texts:
         for url in BARE_LINK.findall(text):
-            m = VERSIONED.match(url)
+            m = VERSIONED.match(url.rstrip(".,;:!?"))
             if m and m.group(1) != version:
                 findings.append(f"{path}: {url} names v{m.group(1)}; the version file names {version}")
         labelled = [(label_of(t), u) for t, u in MD_LINK.findall(text)]
         labelled += [(label_of(t), u) for u, t in HTML_LINK.findall(text)]
+        labelled += [(label_of(t), u) for t, u in REF_LINK.findall(text)]
         for label, url in labelled:
             if label not in known:
+                m = VERSIONED.match(url)
+                if re.fullmatch(RULE_ID, label) and m and m.group(1) == version and m.group(2) == PAGE:
+                    findings.append(f"{path}: the link for {label} goes to design version {version}, "
+                                    f"which defines no rule {label}")
                 continue
             want = f"{SITE}v{version}/{PAGE}#{known[label][0]}"
             m = VERSIONED.match(url)

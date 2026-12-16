@@ -107,6 +107,7 @@ jobs:
     uses: inference-sim/blis-design/.github/workflows/x31.yml@<commit>
     with:
       version-file: <file that names the design version, such as 9.0.0>
+      design-ref: <the same commit>   # the checks and the design are read at this commit
       mode: pull_request   # or nightly, with permissions: contents: read, issues: write
 ```
 

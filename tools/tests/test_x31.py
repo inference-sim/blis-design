@@ -15,6 +15,7 @@ STATEMENT = "Every behaviour change has a test that fails without it. Tests are 
 DESIGN_PAGE = f"""<html><body>
 <h2 id="s4">4 Rules</h2>
 <ul><li><span class="inv">X1</span> <span class="stmt">A user hands BLIS what they hand the upstream engine, unchanged.</span><span class="enf">x</span></li></ul>
+<ul><li><span class="inv">X2</span> <span class="stmt">The first sentence of this rule is long enough. The second sentence of this rule is long enough too.</span><span class="enf">x</span></li></ul>
 <h3 id="s4-proc">4.1 More rules</h3>
 <ul><li><span class="inv">X13</span> <span class="stmt">{STATEMENT} See <span class="inv">X1</span>.</span><span class="enf">x</span></li></ul>
 <h3 id="s12-1">12.1 Triggers</h3>
@@ -81,6 +82,22 @@ class TestLinks(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
         self.assertIn("names v2.0.0", done.stdout)
 
+    def test_bare_link_naming_another_version_fails_at_a_sentence_end(self):
+        for text in (f"See {SITE}v2.0.0.", f"See {SITE}v2.0.0, and more.", f"See {SITE}v2.0.0/index.html."):
+            done = run("links", {"README.md": text + "\n"})
+            self.assertEqual(done.returncode, 1, text)
+            self.assertIn("names v2.0.0", done.stdout)
+
+    def test_link_to_a_rule_the_version_does_not_define_fails(self):
+        done = run("links", {"AGENTS.md": f"[KVS-1]({SITE}v1.0.0/blis-target-design.html#s4)"})
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("defines no rule KVS-1", done.stdout)
+
+    def test_reference_style_link_is_checked(self):
+        done = run("links", {"AGENTS.md": f"See [X13].\n\n[X13]: {SITE}v1.0.0/blis-target-design.html#s4\n"})
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("X13", done.stdout)
+
     def test_unversioned_rule_link_fails(self):
         done = run("links", {"AGENTS.md": f"[X13]({SITE})"})
         self.assertEqual(done.returncode, 1)
@@ -115,6 +132,20 @@ class TestCopies(unittest.TestCase):
         done = run("copies", {"AGENTS.md": "- **X13:** every behaviour change has a test that fails without it.\n"})
         self.assertEqual(done.returncode, 1)
         self.assertIn("X13", done.stdout)
+
+    def test_a_later_sentence_of_a_statement_is_matched(self):
+        done = run("copies", {"AGENTS.md": "X2: the second sentence of this rule is long enough too.\n"})
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("X2", done.stdout)
+
+    def test_a_tracked_binary_file_is_skipped_and_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Fixture(tmp, {"AGENTS.md": "x\n"})
+            (f.repo / "image.bin").write_bytes(b"\xff\xfe\x00X13")
+            subprocess.run(["git", "add", "."], cwd=f.repo, check=True)
+            done = f.run("copies")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn("skipped 1", done.stdout)
 
     def test_the_same_sentence_without_the_rule_id_passes(self):
         done = run("copies", {"AGENTS.md": "Every behaviour change has a test that fails without it.\n"})
@@ -228,6 +259,9 @@ class TestRulesOfThePublishedDesign(unittest.TestCase):
         self.assertEqual(found["X13"], ("s4-proc", STATEMENT + " See X1."))
         self.assertEqual(found["T-M1"], ("s12-1", "A trigger outcome has no statement span and is still a rule."))
         self.assertEqual(found["F99"], ("s20-1", "Filler."))
+
+    def test_entities_are_decoded(self):
+        self.assertEqual(x31.plain("a &minus; b &ndash; &epsilon;&#8320; &rsquo;x&amp;"), "a \u2212 b \u2013 \u03b5\u2080 'x&")
 
     def test_a_rule_without_a_statement_stops_at_the_next_rule(self):
         page = ('<h2 id="s1">1</h2><p><span class="inv">A1</span> Its own text. '
