@@ -36,8 +36,9 @@ The versions:
 - [`v7.1.0/`](v7.1.0/index.html) is frozen in the same way.
 - [`v8.0.0/`](v8.0.0/index.html) is frozen in the same way.
 - [`v9.0.0/`](v9.0.0/index.html) is frozen in the same way.
-- [`v10.0.0/`](v10.0.0/index.html) is the latest. It is built from the sources in `v10.0.0/src/`. Its full design is
-  [`v10.0.0/blis-target-design.html`](v10.0.0/blis-target-design.html).
+- [`v10.0.0/`](v10.0.0/index.html) is frozen in the same way.
+- [`v10.1.0/`](v10.1.0/index.html) is the latest. It is built from the sources in `v10.1.0/src/`. Its full design is
+  [`v10.1.0/blis-target-design.html`](v10.1.0/blis-target-design.html).
 
 A new version starts as a copy of the latest version's `src/` in a new folder, plus one line in `versions.json`.
 
@@ -50,11 +51,11 @@ redirects to `v1.0.0/`, so an old link, anchor included, still lands on the same
 Only the standard library of Python 3 is needed. Run these from the repository root.
 
 ```
-python3 -I tools/build.py 10.0.0           # write v10.0.0/*.html from v10.0.0/src/
-python3 -I tools/build.py 10.0.0 --check   # fail, naming the page, if a built page is stale
+python3 -I tools/build.py 10.1.0           # write v10.1.0/*.html from v10.1.0/src/
+python3 -I tools/build.py 10.1.0 --check   # fail, naming the page, if a built page is stale
 python3 -I tools/build.py --landing        # write the root index.html from versions.json
-python3 -I tools/check.py v10.0.0/blis-target-design.html      # anchors, nesting, section and rule references
-python3 -I tools/standcheck.py v10.0.0/blis-target-design.html # no dates, milestones or release wording
+python3 -I tools/check.py v10.1.0/blis-target-design.html      # anchors, nesting, section and rule references
+python3 -I tools/standcheck.py v10.1.0/blis-target-design.html # no dates, milestones or release wording
 python3 -m unittest discover -s tools/tests                    # tests
 ```
 
