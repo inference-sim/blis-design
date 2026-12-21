@@ -125,7 +125,7 @@
 <tr><td><b>Primitive family</b></td><td>The coefficients that price one kind of primitive, such as dense GEMM, decode attention or all-reduce (<span class="inv">VAL-2</span>).</td></tr>
 <tr><td><b>Profile likelihood</b></td><td>A way to find a fitted coefficient&rsquo;s interval by refitting the others at each candidate value (<span class="inv">VAL-10</span>).</td></tr>
 <tr><td><b>Progress watchdog</b></td><td>A check that fails a run when no request changes state for a set number of engine steps while work is waiting (<span class="inv">SIM-7</span>).</td></tr>
-<tr><td><b>Prospective unit</b></td><td>A unit of a stewarded source measured on a grid drawn after the release it judges; only such a unit of that source may be held out (<span class="inv">D12</span>).</td></tr>
+<tr><td><b>Prospective unit</b></td><td>A unit of a stewarded source measured on a grid drawn after the values it judges were fixed; only such a unit of that source may be held out (<span class="inv">D12</span>).</td></tr>
 <tr><td><b>Provisional point</b></td><td>A point whose source records neither launch arguments nor frame, but whose row fits every preset of the launcher that published it. It is capped at G3 and kept out of the headline (<span class="inv">COV-7</span>).</td></tr>
 <tr><td><b>Pseudo-version</b></td><td>The Go version string that names one commit of a module that has no tag (<span class="inv">X11</span>).</td></tr>
 <tr><td><b>Quarantine list</b></td><td>The list of tests that fail on the main branch, each with an owning issue and an expiry date; listed tests do not block merges until they expire (<span class="inv">X25</span>).</td></tr>
@@ -156,7 +156,7 @@
 <tr><td><b>Stock <code>blis</code></b></td><td>The <code>blis</code> binary built from <code>inference-sim</code> alone. It carries no BLIS plugin and refuses a scenario that names one (<span class="inv">PLG-1</span>).</td></tr>
 <tr><td><b>Store-format identity</b></td><td>What two engines must declare equal for one to read the blocks the other wrote to a shared file-system tier: the page and layout of the plan&rsquo;s KV groups, and the hashing and file layout of the host facts (§6.3, <span class="inv">SIM-18</span>).</td></tr>
 <tr><td><b>Substrate</b></td><td>The engine-independent foundation: the <code>substrate/</code> directory of <code>inference-sim</code> (§3).</td></tr>
-<tr><td><b>Support level</b></td><td>What a release&rsquo;s scoring says of a chip and engine: priced, calibrated or validated, with the chip&rsquo;s steward and any lapsed refresh (<span class="inv">COV-14</span>).</td></tr>
+<tr><td><b>Support level</b></td><td>What a release&rsquo;s scoring says of a chip and engine: priced, calibrated, steward-checked or validated, with the release it judged, the chip&rsquo;s steward and any lapsed refresh (<span class="inv">COV-14</span>).</td></tr>
 <tr><td><b>Surface list</b></td><td>The generated list of every feature an upstream commit offers, each with a BLIS status.</td></tr>
 <tr><td><b>Token record</b></td><td>The per-request counts an engine emits: prompt tokens, tokens served from local and external caches, tokens computed and tokens emitted (<span class="inv">SIM-12</span>).</td></tr>
 <tr><td><b>TP, DP, EP</b></td><td>Tensor, data and expert parallelism.</td></tr>

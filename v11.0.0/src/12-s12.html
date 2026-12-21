@@ -205,15 +205,15 @@
 <div class="row"><div class="k">Steps</div><div class="v"><ol>
 <li><b>Record.</b> Commit the stewardship record (<span class="inv">LIF-8</span>).</li>
 <li><b>Chip.</b> A new chip enters by the new-chip row of §12.8 and reaches the level priced (<span class="inv">COV-14</span>).</li>
-<li><b>Source.</b> The steward&rsquo;s data joins by §12.2 as a stewarded source (<span class="inv">D12</span>), under a license that permits deriving coefficients (<span class="inv">D6</span>, <span class="inv">X12</span>). The steward publishes its measurement harness and fitting scripts at pinned commits, so that anyone with the chip can reproduce a fit.</li>
-<li><b>Calibrate.</b> Fit from <code>fit</code> units by §12.3. A value fitted to data carries the method its fit earns, <code>measured</code> or <code>calibrated</code>, and cites its units (<span class="inv">D1</span>); it is never <code>assumed</code>. Where no held unit judges the change, it lands unjudged by a maintainer&rsquo;s decision (<span class="inv">VAL-6</span>).</li>
-<li><b>Validate.</b> Pre-register the measurement space. After each release, measure the drawn grid and submit every attempt (<span class="inv">D12</span>).</li>
+<li><b>Source.</b> The steward&rsquo;s data joins by §12.2 as a stewarded source (<span class="inv">D12</span>), under an irrevocable license that permits deriving coefficients and redistributing what is derived (<span class="inv">LIF-8</span>, <span class="inv">D6</span>, <span class="inv">X12</span>). The steward publishes its measurement harness and fitting scripts at pinned commits, so that anyone with the chip can reproduce a fit.</li>
+<li><b>Calibrate.</b> Fit from <code>fit</code> units by §12.3. A value fitted to data carries the method its fit earns, <code>measured</code> or <code>calibrated</code>, and cites its units (<span class="inv">D1</span>); it is never <code>assumed</code>. On a chip with no independent held units, pre-register the candidate by content hash; the gate job draws a grid, the steward measures it, and the change lands only if it passes (<span class="inv">VAL-6</span>, <span class="inv">D12</span>).</li>
+<li><b>Validate.</b> Pre-register the measurement space, with its repeat bound and environment fingerprint, for a maintainer who does not act for the steward to approve. After each release cut, measure the drawn grid and submit every attempt before the window closes (<span class="inv">D12</span>).</li>
 <li><b>Maintain.</b> Close each refresh item within the record&rsquo;s window (<span class="inv">LIF-9</span>).</li>
 </ol></div></div>
 <div class="row"><div class="k">Done when</div><div class="v"><ul>
 <li><span class="inv">T-V1</span> The stewardship record names the chip, and the chip is priced.</li>
 <li><span class="inv">T-V2</span> Every value fitted to the steward&rsquo;s data is <code>measured</code> or <code>calibrated</code> and cites <code>fit</code> units.</li>
 <li><span class="inv">T-V3</span> Each engine&rsquo;s lowering for the chip is tested where a platform choice differs (<span class="inv">T-C1</span>).</li>
-<li><span class="inv">T-V4</span> The dashboard publishes the chip&rsquo;s support level and, once a drawn grid is scored, the chip&rsquo;s stewarded-source band.</li>
+<li><span class="inv">T-V4</span> The dashboard publishes the chip&rsquo;s support level with the release it judged and, once a drawn grid is scored, the chip&rsquo;s stewarded-source band with its interval.</li>
 </ul></div></div>
 </div>
