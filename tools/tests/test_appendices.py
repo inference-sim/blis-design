@@ -231,10 +231,10 @@ class TestAppendixA(unittest.TestCase):
         self.assertEqual(unindexed(self.defined, self.appendix), [])
 
     def test_a_dropped_identifier_is_reported(self):
-        broken = self.appendix.replace('<span class="inv">COV-1</span>–<span class="inv">13</span>',
-                                       '<span class="inv">COV-1</span>–<span class="inv">12</span>')
+        broken = self.appendix.replace('<span class="inv">COV-1</span>–<span class="inv">14</span>',
+                                       '<span class="inv">COV-1</span>–<span class="inv">13</span>')
         self.assertNotEqual(broken, self.appendix)
-        self.assertEqual(unindexed(self.defined, broken), ["COV-13"])
+        self.assertEqual(unindexed(self.defined, broken), ["COV-14"])
 
     def test_ranges_expand(self):
         self.assertEqual(expand_indexed('<span class="inv">X1</span>–<span class="inv">3</span>, '
