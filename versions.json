@@ -1,6 +1,7 @@
 {
-  "latest": "11.1.0",
+  "latest": "11.2.0",
   "versions": [
+    {"version": "11.2.0", "path": "v11.2.0/"},
     {"version": "11.1.0", "path": "v11.1.0/"},
     {"version": "11.0.0", "path": "v11.0.0/"},
     {"version": "10.1.0", "path": "v10.1.0/"},
